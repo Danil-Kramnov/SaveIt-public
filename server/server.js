@@ -3,9 +3,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
+import authRoutes from './src/routes/auth.js';
 
 // Import routes (we'll create these next)
-// import authRoutes from './src/routes/auth.js';
 // import transactionRoutes from './src/routes/transactions.js';
 // import budgetRoutes from './src/routes/budgets.js';
 // import bankRoutes from './src/routes/banks.js';
@@ -39,8 +39,7 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// API routes (uncomment as you create them)
-// app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRoutes);
 // app.use('/api/transactions', transactionRoutes);
 // app.use('/api/budgets', budgetRoutes);
 // app.use('/api/banks', bankRoutes);
