@@ -41,15 +41,23 @@ export const register = async (req, res) => {
     const user = result.rows[0];
 
     // Create default budgets for the new user
-    const defaultBudgets = [
-      { category: 'Food & Dining', amount: 400 },
-      { category: 'Transportation', amount: 150 },
-      { category: 'Shopping', amount: 300 },
-      { category: 'Bills & Utilities', amount: 300 },
-      { category: 'Entertainment', amount: 200 },
-      { category: 'Healthcare', amount: 100 },
-    ];
-
+const defaultBudgets = [
+  { category: 'Rent', amount: 450 },
+  { category: 'Utilities', amount: 100 },
+  { category: 'Subscriptions', amount: 50 },
+  { category: 'Food', amount: 250 },
+  { category: 'Dining out', amount: 50 },
+  { category: 'Transportation', amount: 20 },
+  { category: 'Health/medical', amount: 50 },
+  { category: 'Household', amount: 20 },
+  { category: 'Clothes', amount: 0 },
+  { category: 'Travel', amount: 0 },
+  { category: 'Books', amount: 0 },
+  { category: 'Personal', amount: 20 },
+  { category: 'Gifts', amount: 0 },
+  { category: 'Debt repayments', amount: 0 },
+  { category: 'Savings', amount: 200 },
+];
     // Calculate current month's start and end dates
     const startDate = new Date();
     startDate.setDate(1);

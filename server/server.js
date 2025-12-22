@@ -4,10 +4,8 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './src/routes/auth.js';
-
-// Import routes (we'll create these next)
-// import transactionRoutes from './src/routes/transactions.js';
-// import budgetRoutes from './src/routes/budgets.js';
+import transactionRoutes from './src/routes/transactions.js';
+import budgetRoutes from './src/routes/budgets.js';
 // import bankRoutes from './src/routes/banks.js';
 // import statisticsRoutes from './src/routes/statistics.js';
 
@@ -40,8 +38,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-// app.use('/api/transactions', transactionRoutes);
-// app.use('/api/budgets', budgetRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/budgets', budgetRoutes);
 // app.use('/api/banks', bankRoutes);
 // app.use('/api/statistics', statisticsRoutes);
 
