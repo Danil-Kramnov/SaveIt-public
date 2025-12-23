@@ -25,7 +25,9 @@ export const getBudgets = async (req, res) => {
       period: budget.period,
       startDate: budget.start_date,
       endDate: budget.end_date,
-      percentage: (parseFloat(budget.spent) / parseFloat(budget.amount)) * 100
+      percentage: parseFloat(budget.amount) > 0 
+          ? (parseFloat(budget.spent) / parseFloat(budget.amount)) * 100 
+          : 0
     }));
 
     res.json(budgets);

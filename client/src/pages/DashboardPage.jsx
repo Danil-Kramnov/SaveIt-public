@@ -207,6 +207,15 @@ const DashboardPage = () => {
               <RefreshCw size={18} />
               <span>Refresh</span>
             </button>
+
+            <button
+              onClick={() => navigate('/banks')}
+              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg"
+            >
+              <CreditCard size={18} />
+              Banks
+            </button>
+            
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
@@ -318,11 +327,34 @@ const DashboardPage = () => {
                         </div>
                         
                         {/* Amount details */}
-                        <div className="flex justify-between items-center mb-2">
+                        <div className="flex justify-between items-center mb-3">
                           <span className="text-sm text-gray-600">Spent</span>
                           <span className="text-sm font-semibold text-gray-900">
                             {formatCurrency(budget.spent)} of {formatCurrency(budget.amount)}
                           </span>
+                        </div>
+
+                        {/* Progress bar */}
+                        <div className="w-full bg-gray-200 rounded-full h-2 mb-3">
+                          <div 
+                            className={`h-2 rounded-full transition-all ${
+                              status === 'danger' ? 'bg-red-500' : 
+                              status === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
+                            }`}
+                            style={{ width: `${Math.min(budget.percentage || 0, 100)}%` }}
+                          />
+                        </div>
+                        
+                        {/* Stats row */}
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          <div>
+                            <p className="text-gray-500 text-xs">Used</p>
+                            <p className="font-semibold text-gray-900">{(budget.percentage || 0).toFixed(1)}%</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-gray-500 text-xs">Remaining</p>
+                            <p className="font-semibold text-green-600">{formatCurrency(budget.remaining)}</p>
+                          </div>
                         </div>
                       </div>
                     );
