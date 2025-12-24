@@ -138,7 +138,12 @@ categorizeTransaction(transaction) {
   const merchantName = (transaction.merchant_name || '').toLowerCase();
   const plaidCategory = transaction.category || [];
 
-  // Merchant-specific rules (highest priority)
+  // Plaid Income check
+  if (transaction.amount < 0) { // Plaid uses negative for credits/income
+    return 'Income';
+  }
+
+  // Merchant-specific rules
   const merchantRules = {
     // Irish supermarkets
     'tesco': 'Food',
@@ -200,17 +205,17 @@ categorizeTransaction(transaction) {
     'rent': 'Rent',
     
     // Ukrainian merchants
-    'атб': 'Food',              // ATB supermarket
-    'сільпо': 'Food',           // Silpo
+    'атб': 'Food',              
+    'сільпо': 'Food',           
     'fozzy': 'Food',
     'novus': 'Food',
-    'ашан': 'Food',             // Auchan
-    'метро': 'Food',            // Metro Cash & Carry
-    'rozetka': 'Household',     // Electronics/household
+    'ашан': 'Food',             
+    'метро': 'Food',            
+    'rozetka': 'Household',     
     'розетка': 'Household',
-    'uklon': 'Transportation',  // Ukrainian ride sharing
-    'glovo': 'Dining out',      // Food delivery
-    'київстар': 'Utilities',    // Kyivstar mobile
+    'uklon': 'Transportation',  
+    'glovo': 'Dining out',      
+    'київстар': 'Subscriptions',    
     'vodafone ukraine': 'Utilities',
     'lifecell': 'Utilities',
   };

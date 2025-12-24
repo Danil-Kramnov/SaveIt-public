@@ -121,10 +121,41 @@ export const disconnectBank = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
 
-    await pool.query(
-      'UPDATE user_bank_connections SET active = false WHERE id = $1 AND user_id = $2',
+    // Get connection details before deleting
+    const connection = await pool.query(
+      'SELECT id FROM user_bank_connections WHERE id = $1 AND user_id = $2',
       [id, userId]
     );
+
+    if (connection.rows.length === 0) {
+      return res.status(404).json({ error: 'Bank connection not found' });
+    }
+
+    // Delete all transactions from this bank's accounts
+    await pool.query(
+      `DELETE FROM transactions 
+       WHERE user_id = $1 
+       AND account_id IN (
+         SELECT account_id FROM bank_accounts WHERE connection_id = $2
+       )
+       AND is_automated = true`,
+      [userId, id]
+    );
+
+    // Delete bank accounts
+    await pool.query(
+      'DELETE FROM bank_accounts WHERE connection_id = $1 AND user_id = $2',
+      [id, userId]
+    );
+
+    // Delete bank connection
+    await pool.query(
+      'DELETE FROM user_bank_connections WHERE id = $1 AND user_id = $2',
+      [id, userId]
+    );
+
+    // Recalculate all budgets for this user
+    await recalculateBudgets(userId);
 
     res.json({ message: 'Bank disconnected successfully' });
   } catch (error) {
@@ -147,14 +178,16 @@ async function syncTransactions(userId, accessToken, itemId, bankName) {
       // Store transaction
       await pool.query(
         `INSERT INTO transactions 
-          (id, user_id, amount, description, category, date, merchant, is_automated, pending)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8)
+          (id, user_id, account_id, amount, description, category, date, merchant, is_automated, pending)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true, $9)
          ON CONFLICT (id) DO UPDATE SET 
            amount = EXCLUDED.amount,
-           pending = EXCLUDED.pending`,
+           pending = EXCLUDED.pending,
+           account_id = EXCLUDED.account_id`,
         [
           transaction.id,
           userId,
+          transaction.accountId,  // Add this!
           transaction.amount,
           transaction.description,
           transaction.category,
@@ -164,16 +197,6 @@ async function syncTransactions(userId, accessToken, itemId, bankName) {
         ]
       );
 
-      // Update budget if not pending and is expense
-      if (!transaction.pending && transaction.amount < 0) {
-        await pool.query(
-          `UPDATE budgets 
-           SET spent = spent + $1 
-           WHERE user_id = $2 AND category = $3 
-           AND start_date <= $4 AND end_date >= $4`,
-          [Math.abs(transaction.amount), userId, transaction.category, transaction.date]
-        );
-      }
 
       count++;
     }
@@ -184,9 +207,50 @@ async function syncTransactions(userId, accessToken, itemId, bankName) {
       [itemId, userId]
     );
 
+    // Recalculate budgets after sync
+    await recalculateBudgets(userId);
+
     return count;
   } catch (error) {
     console.error(`Error syncing transactions for ${bankName}:`, error);
     return 0;
+  }
+}
+
+// Helper function to recalculate all budget spending
+async function recalculateBudgets(userId) {
+  try {
+    // Reset all budgets to 0
+    await pool.query(
+      'UPDATE budgets SET spent = 0 WHERE user_id = $1',
+      [userId]
+    );
+
+    // Recalculate spending for each budget
+    const budgets = await pool.query(
+      'SELECT id, category, start_date, end_date FROM budgets WHERE user_id = $1',
+      [userId]
+    );
+
+    for (const budget of budgets.rows) {
+      const result = await pool.query(
+        `SELECT COALESCE(SUM(ABS(amount)), 0) as total
+         FROM transactions
+         WHERE user_id = $1 
+         AND category = $2
+         AND date >= $3
+         AND date <= $4
+         AND amount < 0
+         AND NOT pending`,
+        [userId, budget.category, budget.start_date, budget.end_date]
+      );
+
+      await pool.query(
+        'UPDATE budgets SET spent = $1 WHERE id = $2',
+        [parseFloat(result.rows[0].total), budget.id]
+      );
+    }
+  } catch (error) {
+    console.error('Error recalculating budgets:', error);
   }
 }

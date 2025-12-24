@@ -385,12 +385,14 @@ const DashboardPage = () => {
                         <span className={`font-bold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {formatCurrency(transaction.amount)}
                         </span>
-                        <button
-                          onClick={() => handleDeleteTransaction(transaction.id)}
-                          className="text-gray-400 hover:text-red-600 transition-colors"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {!transaction.automated && (
+                          <button
+                            onClick={() => handleDeleteTransaction(transaction.id)}
+                            className="text-gray-400 hover:text-red-600 transition-colors"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -477,7 +479,7 @@ const DashboardPage = () => {
                   onChange={(e) => setNewTransaction({...newTransaction, category: e.target.value})}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 >
-                  {categories.filter(c => c !== 'Income' && c !== 'Savings').map(category => (
+                  {categories.filter(c => c !== 'Savings').map(category => (
                     <option key={category} value={category}>{category}</option>
                   ))}
                 </select>
