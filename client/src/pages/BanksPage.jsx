@@ -7,6 +7,7 @@ import {
   LogOut, PlusCircle, RefreshCw, Trash2, 
   Wifi, CreditCard, AlertTriangle, Building2
 } from 'lucide-react';
+import Header from '../components/Header';
 
 const BanksPage = () => {
   const { user, logout } = useAuth();
@@ -100,10 +101,6 @@ const BanksPage = () => {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-IE', { 
@@ -119,31 +116,8 @@ const BanksPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-xl font-bold text-gray-800">Bank Connections</h1>
-            <p className="text-sm text-gray-600">
-              {user?.firstName} {user?.lastName}
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-            >
-              Dashboard
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
-          </div>
-        </div>
-      </div>
+      
+      <Header />
 
       <div className="max-w-7xl mx-auto p-6">
         {error && (

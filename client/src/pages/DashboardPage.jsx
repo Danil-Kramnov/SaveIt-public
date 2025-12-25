@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { budgetAPI, transactionAPI } from '../services/api';
+import { budgetAPI, transactionAPI, categoryAPI } from '../services/api';
 import { 
   LogOut, PlusCircle, TrendingUp, TrendingDown, 
   DollarSign, Calendar, Target, AlertTriangle, 
@@ -10,6 +10,8 @@ import {
   Heart, Package, Shirt, Plane, BookOpen, User, 
   Gift, CreditCard, PiggyBank, TrendingDown as Income
 } from 'lucide-react';
+import Header from '../components/Header';
+import Analytics from '../components/Analytics';
 
 const getCategoryIcon = (category) => {
   const iconProps = { size: 20, className: "text-blue-600" };
@@ -45,6 +47,12 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('dashboard');
+  // Search and filter state
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [filterDateRange, setFilterDateRange] = useState('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
 
   // New transaction form state
   const [newTransaction, setNewTransaction] = useState({
@@ -55,27 +63,12 @@ const DashboardPage = () => {
     date: new Date().toISOString().split('T')[0]
   });
 
-  const categories = [
-   'Rent',
-   'Utilities',
-   'Subscriptions',
-   'Food',
-   'Dining out',
-   'Transportation',
-   'Health/medical',
-   'Household',
-   'Clothes',
-   'Travel',
-   'Books',
-   'Personal',
-   'Gifts',
-   'Debt repayments',
-   'Savings',
-   'Income'
-  ];
+  const [categories, setCategories] = useState([]);
+
   // Fetch budgets and transactions on mount
   useEffect(() => {
     fetchData();
+    fetchCategories();
   }, []);
 
   const fetchData = async () => {
@@ -98,9 +91,13 @@ const DashboardPage = () => {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const fetchCategories = async () => {
+    try {
+      const response = await categoryAPI.getAll();
+      setCategories(response.data.map(c => c.name));
+    } catch (err) {
+      console.error('Error fetching categories:', err);
+    }
   };
 
   const handleAddTransaction = async (e) => {
@@ -163,6 +160,45 @@ const DashboardPage = () => {
   
   const balance = totalIncome - totalExpenses;
 
+  // Filter transactions
+  const filteredTransactions = transactions.filter(transaction => {
+    // Search filter
+    if (searchTerm && !transaction.description.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return false;
+    }
+    
+    // Category filter
+    if (filterCategory !== 'all' && transaction.category !== filterCategory) {
+      return false;
+    }
+    
+    // Date range filter
+    if (filterDateRange !== 'all') {
+      const transDate = new Date(transaction.date);
+      const today = new Date();
+      
+      if (filterDateRange === 'week') {
+        const weekAgo = new Date(today);
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        if (transDate < weekAgo) return false;
+      }
+      
+      if (filterDateRange === 'month') {
+        const monthAgo = new Date(today);
+        monthAgo.setMonth(monthAgo.getMonth() - 1);
+        if (transDate < monthAgo) return false;
+      }
+      
+      if (filterDateRange === 'custom' && customStartDate && customEndDate) {
+        const start = new Date(customStartDate);
+        const end = new Date(customEndDate);
+        if (transDate < start || transDate > end) return false;
+      }
+    }
+    
+    return true;
+  });
+
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-IE', { 
       style: 'currency', 
@@ -171,6 +207,8 @@ const DashboardPage = () => {
   };
 
   const getBudgetStatus = (budget) => {
+    // If budget is 0 and there's spending, it's over budget
+    if (budget.amount === 0 && budget.spent > 0) return 'danger';
     const percentage = budget.percentage;
     if (percentage >= 90) return 'danger';
     if (percentage >= 75) return 'warning';
@@ -191,41 +229,9 @@ const DashboardPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-xl font-bold text-gray-800">SaveIt Dashboard</h1>
-            <p className="text-sm text-gray-600">
-              Welcome back, {user?.firstName} {user?.lastName}
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <RefreshCw size={18} />
-              <span>Refresh</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/banks')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg"
-            >
-              <CreditCard size={18} />
-              Banks
-            </button>
-            
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <LogOut size={18} />
-              <span>Logout</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      {/*<div className="bg-white border-b border-gray-200 px-6 py-4">*/}
+        <Header />
+      {/*</div>*/}
 
       {/* Error Message */}
       {error && (
@@ -276,7 +282,7 @@ const DashboardPage = () => {
         {/* Navigation Tabs */}
         <div className="bg-white rounded-2xl shadow-xl mb-6">
           <div className="flex border-b border-gray-200">
-            {['dashboard', 'transactions', 'add'].map((tab) => (
+            {['dashboard', 'transactions', 'add', 'analytics'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -307,28 +313,39 @@ const DashboardPage = () => {
                 <div className="space-y-4">
                   {budgets.map((budget) => {
                     const status = getBudgetStatus(budget);
+                    
+                    // Handle zero budget case
+                    let displayPercentage;
+                    let progressWidth;
+                    
+                    if (budget.amount === 0) {
+                      // Zero budget means no spending allowed
+                      displayPercentage = budget.spent > 0 ? '∞' : '0.0';
+                      progressWidth = budget.spent > 0 ? 100 : 0;
+                    } else {
+                      displayPercentage = (budget.percentage || 0).toFixed(1);
+                      progressWidth = Math.min(budget.percentage || 0, 100);
+                    }
+                    
                     return (
-                      <div key={budget.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                        {/* Category name as header */}
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-2">
-                            {getCategoryIcon(budget.category)}
-                            <h3 className="font-bold text-gray-900 text-lg">{budget.category}</h3>
+                      <div key={budget.id} className="bg-white rounded-xl shadow-md p-4">
+                        <div className="flex items-center gap-3 mb-3">
+                          {getCategoryIcon(budget.category)}
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-gray-800">{budget.category}</h3>
+                            <span className={`text-xs px-2 py-1 rounded-full ${
+                              status === 'danger' ? 'bg-red-100 text-red-700' : 
+                              status === 'warning' ? 'bg-yellow-100 text-yellow-700' : 
+                              'bg-green-100 text-green-700'
+                            }`}>
+                              {status === 'danger' ? 'Over Budget' : 
+                              status === 'warning' ? 'Warning' : 'On Track'}
+                            </span>
                           </div>
-                          <span className={`text-xs font-semibold px-2 py-1 rounded ${
-                            status === 'danger' ? 'bg-red-100 text-red-800' : 
-                            status === 'warning' ? 'bg-yellow-100 text-yellow-800' : 
-                            'bg-green-100 text-green-800'
-                          }`}>
-                            {status === 'danger' ? 'Over Budget' : 
-                            status === 'warning' ? 'Close to Limit' : 
-                            'On Track'}
-                          </span>
                         </div>
-                        
-                        {/* Amount details */}
-                        <div className="flex justify-between items-center mb-3">
-                          <span className="text-sm text-gray-600">Spent</span>
+
+                        {/* Amount display */}
+                        <div className="mb-2">
                           <span className="text-sm font-semibold text-gray-900">
                             {formatCurrency(budget.spent)} of {formatCurrency(budget.amount)}
                           </span>
@@ -341,7 +358,7 @@ const DashboardPage = () => {
                               status === 'danger' ? 'bg-red-500' : 
                               status === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
                             }`}
-                            style={{ width: `${Math.min(budget.percentage || 0, 100)}%` }}
+                            style={{ width: `${progressWidth}%` }}
                           />
                         </div>
                         
@@ -349,11 +366,13 @@ const DashboardPage = () => {
                         <div className="grid grid-cols-2 gap-2 text-sm">
                           <div>
                             <p className="text-gray-500 text-xs">Used</p>
-                            <p className="font-semibold text-gray-900">{(budget.percentage || 0).toFixed(1)}%</p>
+                            <p className="font-semibold text-gray-900">{displayPercentage}%</p>
                           </div>
                           <div className="text-right">
                             <p className="text-gray-500 text-xs">Remaining</p>
-                            <p className="font-semibold text-green-600">{formatCurrency(budget.remaining)}</p>
+                            <p className={`font-semibold ${budget.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                              {formatCurrency(budget.remaining)}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -402,15 +421,73 @@ const DashboardPage = () => {
           </div>
         )}
 
+        
         {/* Transactions Tab */}
         {activeTab === 'transactions' && (
           <div className="bg-white rounded-2xl shadow-xl p-6">
             <h2 className="text-xl font-bold text-gray-800 mb-4">All Transactions</h2>
-            {transactions.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">No transactions yet</p>
+            
+            {/* Filters */}
+            <div className="mb-6 space-y-4">
+              <input
+                type="text"
+                placeholder="Search transactions..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+              />
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <select
+                  value={filterCategory}
+                  onChange={(e) => setFilterCategory(e.target.value)}
+                  className="px-4 py-3 border border-gray-300 rounded-lg"
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                
+                <select
+                  value={filterDateRange}
+                  onChange={(e) => setFilterDateRange(e.target.value)}
+                  className="px-4 py-3 border border-gray-300 rounded-lg"
+                >
+                  <option value="all">All Time</option>
+                  <option value="week">Last 7 Days</option>
+                  <option value="month">Last 30 Days</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+              </div>
+              
+              {filterDateRange === 'custom' && (
+                <div className="grid grid-cols-2 gap-4">
+                  <input
+                    type="date"
+                    value={customStartDate}
+                    onChange={(e) => setCustomStartDate(e.target.value)}
+                    className="px-4 py-3 border border-gray-300 rounded-lg"
+                  />
+                  <input
+                    type="date"
+                    value={customEndDate}
+                    onChange={(e) => setCustomEndDate(e.target.value)}
+                    className="px-4 py-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+              )}
+            </div>
+
+            <p className="text-sm text-gray-600 mb-4">
+              Showing {filteredTransactions.length} of {transactions.length} transactions
+            </p>
+            
+            {filteredTransactions.length === 0 ? (
+              <p className="text-gray-500 text-center py-8">No transactions found</p>
             ) : (
               <div className="space-y-2">
-                {transactions.map((transaction) => (
+                {filteredTransactions.map((transaction) => (
                   <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
                     <div className="flex-1">
                       <p className="font-medium text-gray-800">{transaction.description}</p>
@@ -532,6 +609,12 @@ const DashboardPage = () => {
             </form>
           </div>
         )}
+
+        {/* Analytics Tab */}
+        {activeTab === 'analytics' && (
+          <Analytics transactions={transactions} budgets={budgets} />
+        )}
+
       </div>
     </div>
   );

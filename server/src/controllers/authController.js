@@ -40,6 +40,19 @@ export const register = async (req, res) => {
 
     const user = result.rows[0];
 
+    const defaultCategories = [
+      'Rent', 'Utilities', 'Subscriptions', 'Food', 'Dining out',
+      'Transportation', 'Health/medical', 'Household', 'Clothes',
+      'Travel', 'Books', 'Personal', 'Gifts', 'Debt repayments', 'Income'
+    ];
+
+    for (const categoryName of defaultCategories) {
+      await pool.query(
+        'INSERT INTO categories (user_id, name, is_system) VALUES ($1, $2, true)',
+        [user.id, categoryName]
+      );
+    }
+
     // Create default budgets for the new user
 const defaultBudgets = [
   { category: 'Rent', amount: 450 },

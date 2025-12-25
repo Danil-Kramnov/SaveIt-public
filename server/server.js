@@ -7,6 +7,7 @@ import authRoutes from './src/routes/auth.js';
 import transactionRoutes from './src/routes/transactions.js';
 import budgetRoutes from './src/routes/budgets.js';
 import bankRoutes from './src/routes/banks.js';
+import categoryRoutes from './src/routes/categories.js';
 // import statisticsRoutes from './src/routes/statistics.js';
 
 dotenv.config();
@@ -41,6 +42,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/banks', bankRoutes);
+app.use('/api/categories', categoryRoutes);
 // app.use('/api/statistics', statisticsRoutes);
 
 // Error handling

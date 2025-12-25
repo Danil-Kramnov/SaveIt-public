@@ -40,6 +40,14 @@ export const budgetAPI = {
   delete: (id) => api.delete(`/budgets/${id}`),
 };
 
+// Category API calls
+export const categoryAPI = {
+  getAll: () => api.get('/categories'),
+  create: (data) => api.post('/categories', data),
+  update: (id, data) => api.put(`/categories/${id}`, data),
+  delete: (id) => api.delete(`/categories/${id}`),
+};
+
 // Transaction API calls
 export const transactionAPI = {
   getAll: (params) => api.get('/transactions', { params }),

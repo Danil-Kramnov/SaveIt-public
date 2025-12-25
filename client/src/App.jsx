@@ -6,6 +6,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import BanksPage from './pages/BanksPage';
+import BudgetsPage from './pages/BudgetsPage';
+import CategoriesPage from './pages/CategoriesPage';
 
 function App() {
   return (
@@ -31,6 +33,24 @@ function App() {
             element={
               <ProtectedRoute>
                 <BanksPage />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/budgets" 
+            element={
+              <ProtectedRoute>
+                <BudgetsPage />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/categories" 
+            element={
+              <ProtectedRoute>
+                <CategoriesPage />
               </ProtectedRoute>
             } 
           />
