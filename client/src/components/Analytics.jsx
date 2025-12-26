@@ -15,10 +15,12 @@ const Analytics = ({ transactions, budgets }) => {
       return acc;
     }, {});
 
-  const pieData = Object.entries(categoryData).map(([name, value]) => ({
-    name,
-    value: parseFloat(value.toFixed(2))
-  }));
+  const pieData = Object.entries(categoryData)
+    .map(([name, value]) => ({
+      name,
+      value: parseFloat(value.toFixed(2))
+    }))
+    .sort((a, b) => b.value - a.value); // Sort by value
 
   // Calculate monthly trend (last 6 months)
   const monthlyData = {};
@@ -48,9 +50,32 @@ const Analytics = ({ transactions, budgets }) => {
     }));
 
   const COLORS = [
-    '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6',
+    '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6',
     '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16'
   ];
+
+  // Custom label for pie chart (mobile-friendly)
+  const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }) => {
+    if (percent < 0.05) return null; // Hide labels for slices < 5%
+    
+    const RADIAN = Math.PI / 180;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    return (
+      <text 
+        x={x} 
+        y={y} 
+        fill="white" 
+        textAnchor="middle" 
+        dominantBaseline="central"
+        className="text-xs font-bold"
+      >
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -59,17 +84,29 @@ const Analytics = ({ transactions, budgets }) => {
         <h2 className="text-xl font-bold text-gray-800 mb-4">
           Spending by Category
         </h2>
-        <ResponsiveContainer width="100%" height={300}>
+        
+        {/* Legend - Mobile Friendly */}
+        <div className="mb-4 grid grid-cols-2 gap-2 text-sm">
+          {pieData.slice(0, 6).map((entry, index) => (
+            <div key={entry.name} className="flex items-center gap-2">
+              <div 
+                className="w-3 h-3 rounded-full flex-shrink-0"
+                style={{ backgroundColor: COLORS[index % COLORS.length] }}
+              />
+              <span className="truncate">{entry.name}</span>
+            </div>
+          ))}
+        </div>
+
+        <ResponsiveContainer width="100%" height={250}>
           <PieChart>
             <Pie
               data={pieData}
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={({ name, percent }) => 
-                `${name}: ${(percent * 100).toFixed(0)}%`
-              }
-              outerRadius={100}
+              label={renderCustomLabel}
+              outerRadius={80}
               fill="#8884d8"
               dataKey="value"
             >
@@ -77,7 +114,10 @@ const Analytics = ({ transactions, budgets }) => {
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(value) => `€${value.toFixed(2)}`} />
+            <Tooltip 
+              formatter={(value) => `€${value.toFixed(2)}`}
+              contentStyle={{ fontSize: '14px' }}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -87,26 +127,40 @@ const Analytics = ({ transactions, budgets }) => {
         <h2 className="text-xl font-bold text-gray-800 mb-4">
           Monthly Trend
         </h2>
-        <ResponsiveContainer width="100%" height={300}>
+        <ResponsiveContainer width="100%" height={250}>
           <LineChart data={trendData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis />
-            <Tooltip formatter={(value) => `€${value.toFixed(2)}`} />
-            <Legend />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+            <XAxis 
+              dataKey="month" 
+              tick={{ fontSize: 12 }}
+              angle={-45}
+              textAnchor="end"
+              height={60}
+            />
+            <YAxis tick={{ fontSize: 12 }} />
+            <Tooltip 
+              formatter={(value) => `€${value.toFixed(2)}`}
+              contentStyle={{ fontSize: '14px' }}
+            />
+            <Legend 
+              wrapperStyle={{ fontSize: '14px' }}
+              iconType="line"
+            />
             <Line 
               type="monotone" 
               dataKey="income" 
               stroke="#10B981" 
-              strokeWidth={2}
+              strokeWidth={3}
               name="Income"
+              dot={{ r: 4 }}
             />
             <Line 
               type="monotone" 
               dataKey="expenses" 
               stroke="#EF4444" 
-              strokeWidth={2}
+              strokeWidth={3}
               name="Expenses"
+              dot={{ r: 4 }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -118,14 +172,29 @@ const Analytics = ({ transactions, budgets }) => {
           Budget Performance
         </h2>
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={budgets.filter(b => b.amount > 0)}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="category" />
-            <YAxis />
-            <Tooltip formatter={(value) => `€${value.toFixed(2)}`} />
-            <Legend />
-            <Bar dataKey="amount" fill="#3B82F6" name="Budget" />
-            <Bar dataKey="spent" fill="#EF4444" name="Spent" />
+          <BarChart 
+            data={budgets.filter(b => b.amount > 0)}
+            margin={{ bottom: 60 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+            <XAxis 
+              dataKey="category" 
+              tick={{ fontSize: 11 }}
+              angle={-45}
+              textAnchor="end"
+              height={80}
+            />
+            <YAxis tick={{ fontSize: 12 }} />
+            <Tooltip 
+              formatter={(value) => `€${value.toFixed(2)}`}
+              contentStyle={{ fontSize: '14px' }}
+            />
+            <Legend 
+              wrapperStyle={{ fontSize: '14px' }}
+              iconType="rect"
+            />
+            <Bar dataKey="amount" fill="#3B82F6" name="Budget" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="spent" fill="#EF4444" name="Spent" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

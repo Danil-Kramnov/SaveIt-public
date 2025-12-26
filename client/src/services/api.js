@@ -38,6 +38,7 @@ export const budgetAPI = {
   create: (data) => api.post('/budgets', data),
   update: (id, data) => api.put(`/budgets/${id}`, data),
   delete: (id) => api.delete(`/budgets/${id}`),
+  recalculate: () => api.post('/budgets/recalculate'),
 };
 
 // Category API calls

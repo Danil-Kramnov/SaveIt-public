@@ -5,6 +5,11 @@ export const getBudgets = async (req, res) => {
   try {
     const userId = req.user.id;
 
+    // Get current month boundaries
+    const now = new Date();
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
     const result = await pool.query(
       `SELECT 
         id, category, amount, spent, period, 
@@ -15,19 +20,35 @@ export const getBudgets = async (req, res) => {
       [userId]
     );
 
-    // Calculate remaining for each budget
-    const budgets = result.rows.map(budget => ({
-      id: budget.id,
-      category: budget.category,
-      amount: parseFloat(budget.amount),
-      spent: parseFloat(budget.spent),
-      remaining: parseFloat(budget.amount) - parseFloat(budget.spent),
-      period: budget.period,
-      startDate: budget.start_date,
-      endDate: budget.end_date,
-      percentage: parseFloat(budget.amount) > 0 
-          ? (parseFloat(budget.spent) / parseFloat(budget.amount)) * 100 
-          : 0
+    // Calculate spending for CURRENT MONTH only (regardless of budget dates)
+    const budgets = await Promise.all(result.rows.map(async (budget) => {
+      // Recalculate spent for CURRENT month
+      const spentResult = await pool.query(
+        `SELECT COALESCE(SUM(ABS(amount)), 0) as current_month_spent
+         FROM transactions
+         WHERE user_id = $1 
+         AND category = $2
+         AND date >= $3
+         AND date <= $4
+         AND amount < 0`,
+        [userId, budget.category, currentMonthStart, currentMonthEnd]
+      );
+
+      const currentMonthSpent = parseFloat(spentResult.rows[0].current_month_spent);
+
+      return {
+        id: budget.id,
+        category: budget.category,
+        amount: parseFloat(budget.amount),
+        spent: currentMonthSpent, // ← Always shows current month
+        remaining: parseFloat(budget.amount) - currentMonthSpent,
+        period: budget.period,
+        startDate: budget.start_date,
+        endDate: budget.end_date,
+        percentage: parseFloat(budget.amount) > 0 
+            ? (currentMonthSpent / parseFloat(budget.amount)) * 100 
+            : 0
+      };
     }));
 
     res.json(budgets);
@@ -148,5 +169,47 @@ export const deleteBudget = async (req, res) => {
   } catch (error) {
     console.error('Delete budget error:', error);
     res.status(500).json({ error: 'Failed to delete budget' });
+  }
+};
+
+// Recalculate all budgets for a user
+export const recalculateBudgets = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Get current month boundaries
+    const now = new Date();
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    // Get all budgets
+    const budgets = await pool.query(
+      'SELECT id, category FROM budgets WHERE user_id = $1',
+      [userId]
+    );
+
+    // Recalculate each budget for CURRENT month
+    for (const budget of budgets.rows) {
+      const result = await pool.query(
+        `SELECT COALESCE(SUM(ABS(amount)), 0) as total
+         FROM transactions
+         WHERE user_id = $1 
+         AND category = $2
+         AND date >= $3
+         AND date <= $4
+         AND amount < 0`,
+        [userId, budget.category, currentMonthStart, currentMonthEnd]
+      );
+
+      await pool.query(
+        'UPDATE budgets SET spent = $1 WHERE id = $2',
+        [parseFloat(result.rows[0].total), budget.id]
+      );
+    }
+
+    res.json({ message: 'Budgets recalculated successfully' });
+  } catch (error) {
+    console.error('Recalculate error:', error);
+    res.status(500).json({ error: 'Failed to recalculate budgets' });
   }
 };

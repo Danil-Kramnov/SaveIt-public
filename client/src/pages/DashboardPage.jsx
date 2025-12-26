@@ -42,30 +42,32 @@ const DashboardPage = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [notification, setNotification] = useState(null);
   const [budgets, setBudgets] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('overview');
   // Search and filter state
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterDateRange, setFilterDateRange] = useState('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   // New transaction form state
   const [newTransaction, setNewTransaction] = useState({
     amount: '',
     description: '',
-    category: 'Food & Dining',
+    category: 'Food',
     type: 'expense',
     date: new Date().toISOString().split('T')[0]
   });
 
   const [categories, setCategories] = useState([]);
 
-  // Fetch budgets and transactions on mount
+  // Fetch budgets and transactions
   useEffect(() => {
     fetchData();
     fetchCategories();
@@ -108,6 +110,7 @@ const DashboardPage = () => {
         ? -Math.abs(parseFloat(newTransaction.amount))
         : Math.abs(parseFloat(newTransaction.amount));
 
+      // Step 1: Create transaction
       await transactionAPI.create({
         amount,
         description: newTransaction.description,
@@ -115,23 +118,48 @@ const DashboardPage = () => {
         date: newTransaction.date
       });
 
-      // Reset form
+      // Step 2: Refresh data
+      await fetchData();
+
+      // Step 3: Try to recalculate budgets (don't fail if this errors)
+      try {
+        await budgetAPI.recalculate();
+      } catch (recalcError) {
+        console.warn('Budget recalculation failed:', recalcError);
+        // Continue anyway - transaction was added successfully
+      }
+
+      // Step 4: Reset form
       setNewTransaction({
         amount: '',
         description: '',
-        category: 'Food & Dining',
+        category: 'Food', // ← Fixed category name
         type: 'expense',
         date: new Date().toISOString().split('T')[0]
       });
 
-      // Refresh data
-      await fetchData();
-      
-      // Switch to dashboard tab to see the new transaction
-      setActiveTab('dashboard');
+      // Step 5: Show success notification
+      setNotification({
+        type: 'success',
+        message: 'Transaction added successfully!'
+      });
+
+      // Step 6: Switch to Overview tab
+      setActiveTab('overview');
+
+      // Step 7: Hide notification after 3 seconds
+      setTimeout(() => setNotification(null), 3000);
+
     } catch (err) {
       console.error('Error adding transaction:', err);
-      setError('Failed to add transaction');
+      
+      // Show error notification
+      setNotification({
+        type: 'error',
+        message: err.response?.data?.error || 'Failed to add transaction. Please try again.'
+      });
+      
+      setTimeout(() => setNotification(null), 3000);
     }
   };
 
@@ -228,17 +256,27 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      {/*<div className="bg-white border-b border-gray-200 px-6 py-4">*/}
-        <Header />
-      {/*</div>*/}
+      
+      <Header />
 
-      {/* Error Message */}
-      {error && (
-        <div className="max-w-7xl mx-auto px-6 pt-6">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-2 text-red-800">
-            <AlertTriangle size={20} />
-            <span>{error}</span>
+      {/* Toast Notification */}
+      {notification && (
+        <div className="fixed top-20 right-6 z-50 animate-slide-in">
+          <div className={`rounded-lg shadow-lg p-4 flex items-center gap-3 ${
+            notification.type === 'success' 
+              ? 'bg-green-50 border border-green-200 text-green-800' 
+              : 'bg-red-50 border border-red-200 text-red-800'
+          }`}>
+            {notification.type === 'success' ? (
+              <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            )}
+            <span className="font-medium">{notification.message}</span>
           </div>
         </div>
       )}
@@ -281,32 +319,52 @@ const DashboardPage = () => {
 
         {/* Navigation Tabs */}
         <div className="bg-white rounded-2xl shadow-xl mb-6">
-          <div className="flex border-b border-gray-200">
-            {['dashboard', 'transactions', 'add', 'analytics'].map((tab) => (
+          <div className="flex border-b border-gray-200 overflow-x-auto">
+            {['overview', 'history', 'add', 'charts'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-4 font-medium capitalize transition-colors ${
+                className={`px-4 py-3 font-medium transition-colors ${
                   activeTab === tab 
                     ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50' 
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
               >
-                {tab === 'add' ? 'Add Transaction' : tab}
+                {tab === 'overview' ? 'Overview' : 
+                tab === 'history' ? 'History' : 
+                tab === 'add' ? 'Add' : 
+                tab === 'charts' ? 'Charts' : tab}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Dashboard Tab */}
-        {activeTab === 'dashboard' && (
+        {/* Overview Tab */}
+        {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Budget Overview */}
             <div className="bg-white rounded-2xl shadow-xl p-6">
-              <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Target size={20} />
-                Budget Overview
-              </h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                  <Target size={20} />
+                  Budget Overview
+                </h2>
+                {/* Refresh Button */}
+                <button
+                  onClick={async () => {
+                    setRefreshing(true);
+                    await fetchData();
+                    setRefreshing(false);
+                  }}
+                  disabled={refreshing}
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
+                  title="Refresh budgets"
+                >
+                  <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
+                  <span className="hidden sm:inline">Refresh</span>
+                </button>
+              </div>
+
               {budgets.length === 0 ? (
                 <p className="text-gray-500 text-center py-8">No budgets yet. They were created with your account!</p>
               ) : (
@@ -329,9 +387,9 @@ const DashboardPage = () => {
                     
                     return (
                       <div key={budget.id} className="bg-white rounded-xl shadow-md p-4">
-                        <div className="flex items-center gap-3 mb-3">
+                        <div className="flex items-center gap-3 mb-3 flex-shrink-0">
                           {getCategoryIcon(budget.category)}
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0">
                             <h3 className="font-semibold text-gray-800">{budget.category}</h3>
                             <span className={`text-xs px-2 py-1 rounded-full ${
                               status === 'danger' ? 'bg-red-100 text-red-700' : 
@@ -393,25 +451,28 @@ const DashboardPage = () => {
               ) : (
                 <div className="space-y-3">
                   {transactions.slice(0, 10).map((transaction) => (
-                    <div key={transaction.id} className="flex justify-between items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50">
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-800">{transaction.description}</p>
-                        <p className="text-sm text-gray-500">
+                    <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
+                        <p className="text-sm text-gray-500 truncate">
                           {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
+                          {transaction.automated && ' • Auto-synced'}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`font-bold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {formatCurrency(transaction.amount)}
                         </span>
-                        {!transaction.automated && (
-                          <button
-                            onClick={() => handleDeleteTransaction(transaction.id)}
-                            className="text-gray-400 hover:text-red-600 transition-colors"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
+                        <div className='w-[18px]'>
+                          {!transaction.automated && (
+                            <button
+                              onClick={() => handleDeleteTransaction(transaction.id)}
+                              className="text-gray-400 hover:text-red-600 transition-colors"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -422,8 +483,8 @@ const DashboardPage = () => {
         )}
 
         
-        {/* Transactions Tab */}
-        {activeTab === 'transactions' && (
+        {/* History Tab */}
+        {activeTab === 'history' && (
           <div className="bg-white rounded-2xl shadow-xl p-6">
             <h2 className="text-xl font-bold text-gray-800 mb-4">All Transactions</h2>
             
@@ -489,25 +550,27 @@ const DashboardPage = () => {
               <div className="space-y-2">
                 {filteredTransactions.map((transaction) => (
                   <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                    <div className="flex-1">
-                      <p className="font-medium text-gray-800">{transaction.description}</p>
-                      <p className="text-sm text-gray-500">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
+                      <p className="text-sm text-gray-500 truncate">
                         {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
                         {transaction.automated && ' • Auto-synced'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-shrink-0">
                       <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {formatCurrency(transaction.amount)}
                       </span>
-                      {!transaction.automated && (
-                        <button
-                          onClick={() => handleDeleteTransaction(transaction.id)}
-                          className="text-gray-400 hover:text-red-600 transition-colors"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      )}
+                      <div className='w-[18px]'>
+                        {!transaction.automated && (
+                          <button
+                            onClick={() => handleDeleteTransaction(transaction.id)}
+                            className="text-gray-400 hover:text-red-600 transition-colors"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -611,7 +674,7 @@ const DashboardPage = () => {
         )}
 
         {/* Analytics Tab */}
-        {activeTab === 'analytics' && (
+        {activeTab === 'charts' && (
           <Analytics transactions={transactions} budgets={budgets} />
         )}
 

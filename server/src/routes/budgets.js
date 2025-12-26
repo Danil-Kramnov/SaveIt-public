@@ -3,7 +3,8 @@ import {
   getBudgets, 
   createBudget, 
   updateBudget, 
-  deleteBudget 
+  deleteBudget,
+  recalculateBudgets
 } from '../controllers/budgetController.js';
 import { authenticateToken } from '../middleware/auth.js';
 
@@ -17,6 +18,9 @@ router.get('/', getBudgets);
 
 // POST /api/budgets - Create new budget
 router.post('/', createBudget);
+
+// POST /api/budgets/recalculate - Recalculate all budget spending
+router.post('/recalculate', recalculateBudgets);
 
 // PUT /api/budgets/:id - Update budget
 router.put('/:id', updateBudget);
