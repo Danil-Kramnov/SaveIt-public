@@ -73,6 +73,48 @@ const DashboardPage = () => {
     fetchCategories();
   }, []);
 
+  // Pull to refresh functionality
+  useEffect(() => {
+    let startY = 0;
+    let pulling = false;
+
+    const handleTouchStart = (e) => {
+      if (window.scrollY === 0) {
+        startY = e.touches[0].pageY;
+        pulling = true;
+      }
+    };
+
+    const handleTouchMove = (e) => {
+      if (!pulling) return;
+      
+      const currentY = e.touches[0].pageY;
+      const pullDistance = currentY - startY;
+      
+      if (pullDistance > 100) {
+        pulling = false;
+        fetchData(); // Refresh data
+      }
+    };
+
+    const handleTouchEnd = () => {
+      pulling = false;
+    };
+
+    // Only on mobile
+    if (window.innerWidth < 768) {
+      document.addEventListener('touchstart', handleTouchStart);
+      document.addEventListener('touchmove', handleTouchMove);
+      document.addEventListener('touchend', handleTouchEnd);
+    }
+
+    return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, []);
+
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -591,10 +633,13 @@ const DashboardPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">Amount (€)</label>
                 <input
                   type="number"
+                  inputMode="decimal"
+                  pattern="[0-9]*"
                   step="0.01"
                   value={newTransaction.amount}
                   onChange={(e) => setNewTransaction({...newTransaction, amount: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="..."
+                  style={{ fontSize: '16px' }}
                   placeholder="0.00"
                   required
                 />

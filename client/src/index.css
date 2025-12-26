@@ -68,3 +68,36 @@ body {
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
 }
+
+/* Mobile-optimized input styles */
+input, 
+select, 
+textarea {
+  font-size: 16px !important; /* Prevents iOS zoom */
+  -webkit-appearance: none; /* Remove iOS default styling */
+  appearance: none;
+}
+
+/* Number inputs - show numeric keyboard on mobile */
+input[type="number"] {
+  inputmode: decimal;
+}
+
+/* Email inputs */
+input[type="email"] {
+  inputmode: email;
+}
+
+/* Tel inputs */
+input[type="tel"] {
+  inputmode: tel;
+}
+
+/* Prevent zoom on focus (iOS) */
+@media screen and (max-width: 768px) {
+  input:focus,
+  select:focus,
+  textarea:focus {
+    font-size: 16px;
+  }
+}

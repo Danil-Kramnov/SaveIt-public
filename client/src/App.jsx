@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -9,10 +9,35 @@ import BanksPage from './pages/BanksPage';
 import BudgetsPage from './pages/BudgetsPage';
 import CategoriesPage from './pages/CategoriesPage';
 
+// Component to load Eruda for demo account
+const ErudaLoader = () => {
+  const { user } = useAuth();
+
+  useEffect(() => {
+    // Only load for demo account
+    if (user && user.email === 'daniel@saveit.com') {
+      // Check if Eruda is already loaded
+      if (!window.eruda) {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/eruda';
+        script.onload = () => {
+          window.eruda.init();
+          console.log('🔧 Eruda loaded for demo account');
+        };
+        document.body.appendChild(script);
+      }
+    }
+  }, [user]);
+
+  return null;
+};
+
+
 function App() {
   return (
     <AuthProvider>
       <Router>
+        <ErudaLoader />
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={<LoginPage />} />

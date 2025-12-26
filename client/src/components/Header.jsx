@@ -16,6 +16,17 @@ const Header = () => {
     navigate('/login');
   };
 
+  const handleNavClick = (path) => {
+    // Haptic feedback on mobile
+    if (window.navigator.vibrate) {
+      window.navigator.vibrate(10);
+    }
+    navigate(path);
+  };
+
+  // Use in button onClick
+  <button onClick={() => handleNavClick(path)}></button>
+
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: Home },
     { path: '/banks', label: 'Banks', icon: CreditCard },
