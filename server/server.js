@@ -13,6 +13,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+app.set('trust proxy', 1);
 
 // CORS configuration
 const corsOptions = {
@@ -26,6 +27,9 @@ const corsOptions = {
         process.env.CLIENT_URL,
         'https://saveit-frontend-production.up.railway.app'
       ].filter(Boolean); // Remove undefined values
+
+      console.log('🔍 Request origin:', origin);
+      console.log('✅ Allowed origins:', allowedOrigins);
       
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
