@@ -22,17 +22,23 @@ const corsOptions = {
     
     // Production: only allow configured frontend URL
     if (process.env.NODE_ENV === 'production') {
-      const allowedOrigins = [process.env.FRONTEND_URL];
+      const allowedOrigins = [
+        process.env.CLIENT_URL,
+        'https://saveit-frontend-production.up.railway.app'
+      ].filter(Boolean); // Remove undefined values
+      
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
+      
+      console.log('❌ CORS blocked origin:', origin);
       return callback(new Error('Not allowed by CORS'));
     }
     
     // Development: allow localhost and local network IPs
     const localhostPattern = /^http:\/\/localhost:\d+$/;
-    const localIP10Pattern = /^http:\/\/10\.\d+\.\d+\.\d+:\d+$/;  // ← Fixed: 10.x.x.x
-    const localIP192Pattern = /^http:\/\/192\.168\.\d+\.\d+:\d+$/;  // ← Fixed: 192.168.x.x
+    const localIP10Pattern = /^http:\/\/10\.\d+\.\d+\.\d+:\d+$/;
+    const localIP192Pattern = /^http:\/\/192\.168\.\d+\.\d+:\d+$/;
     
     if (localhostPattern.test(origin) || 
         localIP10Pattern.test(origin) || 
@@ -40,7 +46,7 @@ const corsOptions = {
       return callback(null, true);
     }
     
-    console.log('❌ CORS blocked origin:', origin);  // Debug log
+    console.log('❌ CORS blocked origin:', origin);
     callback(new Error('Not allowed by CORS'));
   },
   credentials: true
