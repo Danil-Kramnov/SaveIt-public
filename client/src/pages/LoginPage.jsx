@@ -132,14 +132,6 @@ const LoginPage = () => {
           </div>
         </div>
 
-        {/* Demo Credentials */}
-        <div className="mt-4 text-center text-sm text-gray-600">
-          {import.meta.env.DEV && (
-            <p className="text-center text-sm text-gray-600 mt-4">
-              Demo: daniel@saveit.com / securepass123
-            </p>
-          )}
-        </div>
       </div>
     </div>
   );
