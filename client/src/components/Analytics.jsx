@@ -3,8 +3,12 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
+import { formatCurrency } from '../utils/currency';
+import { useAuth } from '../context/AuthContext';
 
 const Analytics = ({ transactions, budgets }) => {
+  const { user } = useAuth();
+  const userCurrency = user?.currency || 'EUR';
   // Calculate spending by category
   const categoryData = transactions
     .filter(t => t.amount < 0)
@@ -115,7 +119,7 @@ const Analytics = ({ transactions, budgets }) => {
               ))}
             </Pie>
             <Tooltip 
-              formatter={(value) => `€${value.toFixed(2)}`}
+              formatter={(value) => formatCurrency(value, userCurrency)}
               contentStyle={{ fontSize: '14px' }}
             />
           </PieChart>
@@ -139,7 +143,7 @@ const Analytics = ({ transactions, budgets }) => {
             />
             <YAxis tick={{ fontSize: 12 }} />
             <Tooltip 
-              formatter={(value) => `€${value.toFixed(2)}`}
+              formatter={(value) => formatCurrency(value, userCurrency)}
               contentStyle={{ fontSize: '14px' }}
             />
             <Legend 
@@ -186,7 +190,7 @@ const Analytics = ({ transactions, budgets }) => {
             />
             <YAxis tick={{ fontSize: 12 }} />
             <Tooltip 
-              formatter={(value) => `€${value.toFixed(2)}`}
+              formatter={(value) => formatCurrency(value, userCurrency)}
               contentStyle={{ fontSize: '14px' }}
             />
             <Legend 

@@ -2,8 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { budgetAPI, categoryAPI } from '../services/api';
 import { PlusCircle, Trash2, Edit2, Target } from 'lucide-react';
 import Header from '../components/Header';
+import { formatCurrency } from '../utils/currency';
+import { useAuth } from '../context/AuthContext';
 
 const BudgetsPage = () => {
+  const { user } = useAuth();
+  const userCurrency = user?.currency || 'EUR';
   const [budgets, setBudgets] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
@@ -83,12 +87,7 @@ const BudgetsPage = () => {
     }
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-IE', { 
-      style: 'currency', 
-      currency: 'EUR' 
-    }).format(amount);
-  };
+  const formatAmount = (amount) => formatCurrency(amount, userCurrency);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -181,7 +180,7 @@ const BudgetsPage = () => {
                   <div>
                     <h3 className="text-lg font-bold text-gray-800">{budget.category}</h3>
                     <p className="text-sm text-gray-600">
-                      {formatCurrency(budget.spent)} of {formatCurrency(budget.amount)}
+                      {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -216,7 +215,7 @@ const BudgetsPage = () => {
                     Used: {percentage.toFixed(1)}%
                   </span>
                   <span className="text-green-600 font-semibold">
-                    Remaining: {formatCurrency(budget.amount - budget.spent)}
+                    Remaining: {formatAmount(budget.amount - budget.spent)}
                   </span>
                 </div>
               </div>

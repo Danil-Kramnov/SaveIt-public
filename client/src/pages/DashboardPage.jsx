@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Header from '../components/Header';
 import Analytics from '../components/Analytics';
+import { formatCurrency } from '../utils/currency';
 
 const getCategoryIcon = (category) => {
   const iconProps = { size: 20, className: "text-blue-600" };
@@ -40,6 +41,7 @@ const getCategoryIcon = (category) => {
 
 const DashboardPage = () => {
   const { user, logout } = useAuth();
+  const userCurrency = user?.currency || 'EUR';
   const navigate = useNavigate();
 
   const [notification, setNotification] = useState(null);
@@ -269,18 +271,14 @@ const DashboardPage = () => {
     return true;
   });
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-IE', { 
-      style: 'currency', 
-      currency: 'EUR' 
-    }).format(amount);
-  };
+  // Use imported formatCurrency with user's currency
+  const formatAmount = (amount) => formatCurrency(amount, userCurrency);
 
   const getBudgetStatus = (budget) => {
     // If budget is 0 and there's spending, it's over budget
     if (budget.amount === 0 && budget.spent > 0) return 'danger';
     const percentage = budget.percentage;
-    if (percentage >= 90) return 'danger';
+    if (percentage > 100) return 'danger';
     if (percentage >= 75) return 'warning';
     return 'good';
   };
@@ -332,7 +330,7 @@ const DashboardPage = () => {
                 <TrendingUp className="text-green-600" size={24} />
                 <div>
                   <p className="text-green-800 text-sm font-medium">Total Income</p>
-                  <p className="text-green-900 text-xl font-bold">{formatCurrency(totalIncome)}</p>
+                  <p className="text-green-900 text-xl font-bold">{formatAmount(totalIncome)}</p>
                 </div>
               </div>
             </div>
@@ -342,7 +340,7 @@ const DashboardPage = () => {
                 <TrendingDown className="text-red-600" size={24} />
                 <div>
                   <p className="text-red-800 text-sm font-medium">Total Expenses</p>
-                  <p className="text-red-900 text-xl font-bold">{formatCurrency(totalExpenses)}</p>
+                  <p className="text-red-900 text-xl font-bold">{formatAmount(totalExpenses)}</p>
                 </div>
               </div>
             </div>
@@ -352,7 +350,7 @@ const DashboardPage = () => {
                 <DollarSign className={balance >= 0 ? 'text-blue-600' : 'text-orange-600'} size={24} />
                 <div>
                   <p className={`text-sm font-medium ${balance >= 0 ? 'text-blue-800' : 'text-orange-800'}`}>Current Balance</p>
-                  <p className={`text-xl font-bold ${balance >= 0 ? 'text-blue-900' : 'text-orange-900'}`}>{formatCurrency(balance)}</p>
+                  <p className={`text-xl font-bold ${balance >= 0 ? 'text-blue-900' : 'text-orange-900'}`}>{formatAmount(balance)}</p>
                 </div>
               </div>
             </div>
@@ -447,7 +445,7 @@ const DashboardPage = () => {
                         {/* Amount display */}
                         <div className="mb-2">
                           <span className="text-sm font-semibold text-gray-900">
-                            {formatCurrency(budget.spent)} of {formatCurrency(budget.amount)}
+                            {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
                           </span>
                         </div>
 
@@ -471,7 +469,7 @@ const DashboardPage = () => {
                           <div className="text-right">
                             <p className="text-gray-500 text-xs">Remaining</p>
                             <p className={`font-semibold ${budget.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                              {formatCurrency(budget.remaining)}
+                              {formatAmount(budget.remaining)}
                             </p>
                           </div>
                         </div>
@@ -503,7 +501,7 @@ const DashboardPage = () => {
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
                         <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                          {formatCurrency(transaction.amount)}
+                          {formatAmount(transaction.amount)}
                         </span>
                         <div className='w-[18px]'>
                           {!transaction.automated && (
@@ -601,7 +599,7 @@ const DashboardPage = () => {
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {formatCurrency(transaction.amount)}
+                        {formatAmount(transaction.amount)}
                       </span>
                       <div className='w-[18px]'>
                         {!transaction.automated && (

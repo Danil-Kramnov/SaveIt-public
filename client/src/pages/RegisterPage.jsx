@@ -100,7 +100,7 @@ const RegisterPage = () => {
                   value={formData.firstName}
                   onChange={handleChange}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                  placeholder="Daniel"
+                  placeholder="First Name"
                   required
                 />
               </div>
@@ -119,7 +119,7 @@ const RegisterPage = () => {
                   value={formData.lastName}
                   onChange={handleChange}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                  placeholder="Kennedy"
+                  placeholder="Last Name"
                   required
                 />
               </div>

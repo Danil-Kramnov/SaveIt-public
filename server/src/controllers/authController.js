@@ -14,7 +14,7 @@ const generateToken = (userId) => {
 // Register a new user
 export const register = async (req, res) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
+    const { email, password, firstName, lastName, currency = 'EUR' } = req.body;
 
     // Check if email is already registered
     const existingUser = await pool.query(
@@ -32,10 +32,10 @@ export const register = async (req, res) => {
 
     // Create the user in the database
     const result = await pool.query(
-      `INSERT INTO users (email, password_hash, first_name, last_name)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, email, first_name, last_name, created_at`,
-      [email.toLowerCase(), passwordHash, firstName, lastName]
+      `INSERT INTO users (email, password_hash, first_name, last_name, currency)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, email, first_name, last_name, currency, created_at`,
+      [email.toLowerCase(), passwordHash, firstName, lastName, currency]
     );
 
     const user = result.rows[0];
@@ -96,6 +96,7 @@ const defaultBudgets = [
         email: user.email,
         firstName: user.first_name,
         lastName: user.last_name,
+        currency: user.currency,
       },
       token,
     });
@@ -112,7 +113,7 @@ export const login = async (req, res) => {
 
     // Find user by email
     const result = await pool.query(
-      'SELECT id, email, password_hash, first_name, last_name FROM users WHERE email = $1',
+      'SELECT id, email, password_hash, first_name, last_name, currency FROM users WHERE email = $1',
       [email.toLowerCase()]
     );
 
@@ -140,6 +141,7 @@ export const login = async (req, res) => {
         email: user.email,
         firstName: user.first_name,
         lastName: user.last_name,
+        currency: user.currency,
       },
       token,
     });
@@ -155,7 +157,7 @@ export const getCurrentUser = async (req, res) => {
     // req.user is set by the authenticateToken middleware
     const result = await pool.query(
       `SELECT 
-        u.id, u.email, u.first_name, u.last_name, u.created_at,
+        u.id, u.email, u.first_name, u.last_name, u.currency, u.created_at,
         COUNT(DISTINCT bc.id) as connected_banks,
         COUNT(DISTINCT t.id) as total_transactions
        FROM users u
@@ -173,6 +175,7 @@ export const getCurrentUser = async (req, res) => {
       email: user.email,
       firstName: user.first_name,
       lastName: user.last_name,
+      currency: user.currency,
       createdAt: user.created_at,
       connectedBanks: parseInt(user.connected_banks),
       totalTransactions: parseInt(user.total_transactions),
