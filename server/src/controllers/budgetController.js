@@ -11,12 +11,13 @@ export const getBudgets = async (req, res) => {
     const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
     const result = await pool.query(
-      `SELECT 
-        id, category, amount, spent, period, 
-        start_date, end_date, created_at
-       FROM budgets 
-       WHERE user_id = $1
-       ORDER BY category`,
+      `SELECT
+        b.id, b.category, b.amount, b.spent, b.period,
+        b.start_date, b.end_date, b.created_at, c.sort_order
+       FROM budgets b
+       LEFT JOIN categories c ON c.name = b.category AND c.user_id = b.user_id
+       WHERE b.user_id = $1
+       ORDER BY c.sort_order ASC NULLS LAST, b.category ASC`,
       [userId]
     );
 

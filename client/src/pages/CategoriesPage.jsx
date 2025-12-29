@@ -1,7 +1,76 @@
 import React, { useState, useEffect } from 'react';
 import { categoryAPI } from '../services/api';
 import Header from '../components/Header';
-import { PlusCircle, Edit2, Trash2, Shield, Tag } from 'lucide-react';
+import { PlusCircle, Edit2, Trash2, Shield, Tag, GripVertical } from 'lucide-react';
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, arrayMove, useSortable, verticalListSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+// Sortable category component for drag-and-drop
+const SortableCategory = ({ category, onEdit, onDelete }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: category.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`bg-white rounded-xl shadow-md p-4 flex items-center justify-between ${isDragging ? 'border-2 border-blue-500' : ''}`}
+    >
+      <div className="flex items-center gap-3 flex-1">
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+        >
+          <GripVertical size={20} />
+        </div>
+        <div
+          className="w-12 h-12 rounded-lg flex items-center justify-center"
+          style={{ backgroundColor: category.color || '#3B82F6' }}
+        >
+          <Tag className="text-white" size={24} />
+        </div>
+        <div>
+          <h3 className="font-semibold text-gray-800">{category.name}</h3>
+          {category.is_system && (
+            <span className="flex items-center gap-1 text-xs text-gray-500">
+              <Shield size={12} />
+              System Category
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <button
+          onClick={() => onEdit(category)}
+          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+        >
+          <Edit2 size={18} />
+        </button>
+        <button
+          onClick={() => onDelete(category.id)}
+          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+        >
+          <Trash2 size={18} />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const CategoriesPage = () => {
   const [categories, setCategories] = useState([]);
@@ -14,6 +83,13 @@ const CategoriesPage = () => {
     icon: '',
     color: '#3B82F6'
   });
+
+  // Drag-and-drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 5 } // Prevent accidental drags
+    })
+  );
 
   useEffect(() => {
     fetchCategories();
@@ -62,12 +138,39 @@ const CategoriesPage = () => {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this category?')) return;
-    
+
     try {
       await categoryAPI.delete(id);
       fetchCategories();
     } catch (error) {
       setError(error.response?.data?.error || 'Failed to delete category');
+    }
+  };
+
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = categories.findIndex(c => c.id === active.id);
+    const newIndex = categories.findIndex(c => c.id === over.id);
+
+    // Optimistic update
+    const newCategories = arrayMove(categories, oldIndex, newIndex);
+    setCategories(newCategories);
+
+    // Prepare data for API
+    const reorderedCategories = newCategories.map((cat, index) => ({
+      id: cat.id,
+      sort_order: index + 1
+    }));
+
+    try {
+      await categoryAPI.reorder(reorderedCategories);
+    } catch (error) {
+      // Revert on error
+      setCategories(categories);
+      setError('Failed to reorder categories');
     }
   };
 
@@ -164,47 +267,27 @@ const CategoriesPage = () => {
         )}
 
         {/* Categories List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {categories.map(category => (
-            <div 
-              key={category.id} 
-              className="bg-white rounded-xl shadow-md p-4 flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <div 
-                  className="w-12 h-12 rounded-lg flex items-center justify-center"
-                  style={{ backgroundColor: category.color || '#3B82F6' }}
-                >
-                  <Tag className="text-white" size={24} />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-800">{category.name}</h3>
-                  {category.is_system && (
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <Shield size={12} />
-                      System Category
-                    </span>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleEdit(category)}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
-                >
-                  <Edit2 size={18} />
-                </button>
-                <button
-                  onClick={() => handleDelete(category.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={categories.map(c => c.id)}
+            strategy={verticalListSortable}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {categories.map(category => (
+                <SortableCategory
+                  key={category.id}
+                  category={category}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              ))}
             </div>
-          ))}
-        </div>
+          </SortableContext>
+        </DndContext>
       </div>
     </div>
   );

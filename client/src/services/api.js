@@ -47,6 +47,7 @@ export const categoryAPI = {
   create: (data) => api.post('/categories', data),
   update: (id, data) => api.put(`/categories/${id}`, data),
   delete: (id) => api.delete(`/categories/${id}`),
+  reorder: (categories) => api.put('/categories/reorder', { categories }),
 };
 
 // Transaction API calls

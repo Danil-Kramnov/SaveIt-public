@@ -1,9 +1,10 @@
 import express from 'express';
-import { 
-  getCategories, 
-  createCategory, 
-  updateCategory, 
-  deleteCategory 
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  updateCategoryOrder
 } from '../controllers/categoryController.js';
 import { authenticateToken } from '../middleware/auth.js';
 
@@ -17,6 +18,9 @@ router.get('/', getCategories);
 
 // POST /api/categories - Create category
 router.post('/', createCategory);
+
+// PUT /api/categories/reorder - Reorder categories
+router.put('/reorder', updateCategoryOrder);
 
 // PUT /api/categories/:id - Update category
 router.put('/:id', updateCategory);

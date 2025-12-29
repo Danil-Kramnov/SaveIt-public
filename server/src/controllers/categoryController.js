@@ -6,10 +6,10 @@ export const getCategories = async (req, res) => {
     const userId = req.user.id;
     
     const result = await pool.query(
-      `SELECT id, name, icon, color, is_system, created_at
-       FROM categories 
+      `SELECT id, name, icon, color, is_system, sort_order, created_at
+       FROM categories
        WHERE user_id = $1
-       ORDER BY is_system DESC, name ASC`,
+       ORDER BY sort_order ASC, name ASC`,
       [userId]
     );
     
@@ -39,12 +39,20 @@ export const createCategory = async (req, res) => {
     if (existing.rows.length > 0) {
       return res.status(400).json({ error: 'Category already exists' });
     }
-    
+
+    // Get max sort_order for user
+    const maxSort = await pool.query(
+      'SELECT COALESCE(MAX(sort_order), 0) as max FROM categories WHERE user_id = $1',
+      [userId]
+    );
+
+    const sortOrder = maxSort.rows[0].max + 1;
+
     const result = await pool.query(
-      `INSERT INTO categories (user_id, name, icon, color, is_system)
-       VALUES ($1, $2, $3, $4, false)
+      `INSERT INTO categories (user_id, name, icon, color, is_system, sort_order)
+       VALUES ($1, $2, $3, $4, false, $5)
        RETURNING *`,
-      [userId, name, icon, color]
+      [userId, name, icon, color, sortOrder]
     );
     
     res.status(201).json(result.rows[0]);
@@ -125,5 +133,52 @@ export const deleteCategory = async (req, res) => {
   } catch (error) {
     console.error('Error deleting category:', error);
     res.status(500).json({ error: 'Failed to delete category' });
+  }
+};
+
+// Reorder categories
+export const updateCategoryOrder = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { categories } = req.body;
+
+    if (!categories || !Array.isArray(categories)) {
+      return res.status(400).json({ error: 'Invalid categories array' });
+    }
+
+    // Verify all categories belong to user
+    const categoryIds = categories.map(c => c.id);
+    const ownedCategories = await pool.query(
+      'SELECT id FROM categories WHERE id = ANY($1) AND user_id = $2',
+      [categoryIds, userId]
+    );
+
+    if (ownedCategories.rows.length !== categoryIds.length) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    // Update sort_order for each category in a transaction
+    await pool.query('BEGIN');
+
+    for (const category of categories) {
+      await pool.query(
+        'UPDATE categories SET sort_order = $1 WHERE id = $2 AND user_id = $3',
+        [category.sort_order, category.id, userId]
+      );
+    }
+
+    await pool.query('COMMIT');
+
+    // Return updated categories
+    const result = await pool.query(
+      'SELECT id, name, icon, color, is_system, sort_order FROM categories WHERE user_id = $1 ORDER BY sort_order ASC',
+      [userId]
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    await pool.query('ROLLBACK');
+    console.error('Error reordering categories:', error);
+    res.status(500).json({ error: 'Failed to reorder categories' });
   }
 };
