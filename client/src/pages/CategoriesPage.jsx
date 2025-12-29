@@ -3,7 +3,7 @@ import { categoryAPI } from '../services/api';
 import Header from '../components/Header';
 import { PlusCircle, Edit2, Trash2, Shield, Tag, GripVertical } from 'lucide-react';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, arrayMove, useSortable, verticalListSortable } from '@dnd-kit/sortable';
+import { SortableContext, arrayMove, useSortable, rectSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 // Sortable category component for drag-and-drop
@@ -274,7 +274,7 @@ const CategoriesPage = () => {
         >
           <SortableContext
             items={categories.map(c => c.id)}
-            strategy={verticalListSortable}
+            strategy={rectSortingStrategy}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {categories.map(category => (
