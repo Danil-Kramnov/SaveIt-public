@@ -492,7 +492,7 @@ const DashboardPage = () => {
                 <div className="space-y-3">
                   {transactions.slice(0, 10).map((transaction) => (
                     <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 pr-3">
                         <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
                         <p className="text-sm text-gray-500 truncate">
                           {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
@@ -500,7 +500,7 @@ const DashboardPage = () => {
                         </p>
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
-                        <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <span className={`font-semibold text-base text-right min-w-[80px] ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {formatAmount(transaction.amount)}
                         </span>
                         <div className='w-[18px]'>
@@ -590,7 +590,7 @@ const DashboardPage = () => {
               <div className="space-y-2">
                 {filteredTransactions.map((transaction) => (
                   <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 pr-3">
                       <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
                       <p className="text-sm text-gray-500 truncate">
                         {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
@@ -598,7 +598,7 @@ const DashboardPage = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className={`font-bold text-lg ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      <span className={`font-semibold text-base text-right min-w-[80px] ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {formatAmount(transaction.amount)}
                       </span>
                       <div className='w-[18px]'>
