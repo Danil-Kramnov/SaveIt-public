@@ -61,18 +61,14 @@ export const updateCategory = async (req, res) => {
     const { id } = req.params;
     const { name, icon, color } = req.body;
     
-    // Check if it's a system category
+    // Check if category exists and belongs to user
     const category = await pool.query(
-      'SELECT is_system FROM categories WHERE id = $1 AND user_id = $2',
+      'SELECT id FROM categories WHERE id = $1 AND user_id = $2',
       [id, userId]
     );
-    
+
     if (category.rows.length === 0) {
       return res.status(404).json({ error: 'Category not found' });
-    }
-    
-    if (category.rows[0].is_system) {
-      return res.status(403).json({ error: 'Cannot edit system categories' });
     }
     
     const result = await pool.query(
@@ -98,18 +94,14 @@ export const deleteCategory = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
     
-    // Check if it's a system category
+    // Check if category exists and belongs to user
     const category = await pool.query(
-      'SELECT is_system, name FROM categories WHERE id = $1 AND user_id = $2',
+      'SELECT name FROM categories WHERE id = $1 AND user_id = $2',
       [id, userId]
     );
-    
+
     if (category.rows.length === 0) {
       return res.status(404).json({ error: 'Category not found' });
-    }
-    
-    if (category.rows[0].is_system) {
-      return res.status(403).json({ error: 'Cannot delete system categories' });
     }
     
     // Check if category is in use
