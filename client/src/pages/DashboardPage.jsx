@@ -285,17 +285,17 @@ const DashboardPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
         <div className="text-center">
           <RefreshCw className="animate-spin h-12 w-12 text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600">Loading your data...</p>
+          <p className="text-gray-600 dark:text-gray-400">Loading your data...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       
       <Header />
 
@@ -303,9 +303,9 @@ const DashboardPage = () => {
       {notification && (
         <div className="fixed top-20 right-6 z-50 animate-slide-in">
           <div className={`rounded-lg shadow-lg p-4 flex items-center gap-3 ${
-            notification.type === 'success' 
-              ? 'bg-green-50 border border-green-200 text-green-800' 
-              : 'bg-red-50 border border-red-200 text-red-800'
+            notification.type === 'success'
+              ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 text-green-800 dark:text-green-300'
+              : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-red-800 dark:text-red-300'
           }`}>
             {notification.type === 'success' ? (
               <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -323,34 +323,34 @@ const DashboardPage = () => {
 
       <div className="max-w-7xl mx-auto p-6">
         {/* Balance Overview */}
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-green-50 p-4 rounded-xl border border-green-200">
+            <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl border border-green-200 dark:border-green-700">
               <div className="flex items-center gap-3">
                 <TrendingUp className="text-green-600" size={24} />
                 <div>
-                  <p className="text-green-800 text-sm font-medium">Total Income</p>
-                  <p className="text-green-900 text-xl font-bold">{formatAmount(totalIncome)}</p>
+                  <p className="text-green-800 dark:text-green-300 text-sm font-medium">Total Income</p>
+                  <p className="text-green-900 dark:text-green-200 text-xl font-bold">{formatAmount(totalIncome)}</p>
                 </div>
               </div>
             </div>
-            
-            <div className="bg-red-50 p-4 rounded-xl border border-red-200">
+
+            <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl border border-red-200 dark:border-red-700">
               <div className="flex items-center gap-3">
                 <TrendingDown className="text-red-600" size={24} />
                 <div>
-                  <p className="text-red-800 text-sm font-medium">Total Expenses</p>
-                  <p className="text-red-900 text-xl font-bold">{formatAmount(totalExpenses)}</p>
+                  <p className="text-red-800 dark:text-red-300 text-sm font-medium">Total Expenses</p>
+                  <p className="text-red-900 dark:text-red-200 text-xl font-bold">{formatAmount(totalExpenses)}</p>
                 </div>
               </div>
             </div>
-            
-            <div className={`p-4 rounded-xl border ${balance >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
+
+            <div className={`p-4 rounded-xl border ${balance >= 0 ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700' : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-700'}`}>
               <div className="flex items-center gap-3">
                 <DollarSign className={balance >= 0 ? 'text-blue-600' : 'text-orange-600'} size={24} />
                 <div>
-                  <p className={`text-sm font-medium ${balance >= 0 ? 'text-blue-800' : 'text-orange-800'}`}>Current Balance</p>
-                  <p className={`text-xl font-bold ${balance >= 0 ? 'text-blue-900' : 'text-orange-900'}`}>{formatAmount(balance)}</p>
+                  <p className={`text-sm font-medium ${balance >= 0 ? 'text-blue-800 dark:text-blue-300' : 'text-orange-800 dark:text-orange-300'}`}>Current Balance</p>
+                  <p className={`text-xl font-bold ${balance >= 0 ? 'text-blue-900 dark:text-blue-200' : 'text-orange-900 dark:text-orange-200'}`}>{formatAmount(balance)}</p>
                 </div>
               </div>
             </div>
@@ -358,21 +358,21 @@ const DashboardPage = () => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="bg-white rounded-2xl shadow-xl mb-6">
-          <div className="flex border-b border-gray-200 overflow-x-auto">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl mb-6">
+          <div className="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
             {['overview', 'history', 'add', 'charts'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-3 font-medium transition-colors ${
-                  activeTab === tab 
-                    ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50' 
-                    : 'text-gray-600 hover:text-gray-800'
+                  activeTab === tab
+                    ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100'
                 }`}
               >
-                {tab === 'overview' ? 'Overview' : 
-                tab === 'history' ? 'History' : 
-                tab === 'add' ? 'Add' : 
+                {tab === 'overview' ? 'Overview' :
+                tab === 'history' ? 'History' :
+                tab === 'add' ? 'Add' :
                 tab === 'charts' ? 'Charts' : tab}
               </button>
             ))}
@@ -383,9 +383,9 @@ const DashboardPage = () => {
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Budget Overview */}
-            <div className="bg-white rounded-2xl shadow-xl p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                   <Target size={20} />
                   Budget Overview
                 </h2>
@@ -397,7 +397,7 @@ const DashboardPage = () => {
                     setRefreshing(false);
                   }}
                   disabled={refreshing}
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
                   title="Refresh budgets"
                 >
                   <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
@@ -406,7 +406,7 @@ const DashboardPage = () => {
               </div>
 
               {budgets.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">No budgets yet. They were created with your account!</p>
+                <p className="text-gray-500 dark:text-gray-400 text-center py-8">No budgets yet. They were created with your account!</p>
               ) : (
                 <div className="space-y-4">
                   {budgets.map((budget) => {
@@ -426,17 +426,17 @@ const DashboardPage = () => {
                     }
                     
                     return (
-                      <div key={budget.id} className="bg-white rounded-xl shadow-md p-4">
+                      <div key={budget.id} className="bg-gray-50 dark:bg-gray-700 rounded-xl shadow-md p-4">
                         <div className="flex items-center gap-3 mb-3 flex-shrink-0">
                           {getCategoryIcon(budget.category)}
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-gray-800">{budget.category}</h3>
+                            <h3 className="font-semibold text-gray-800 dark:text-gray-100">{budget.category}</h3>
                             <span className={`text-xs px-2 py-1 rounded-full ${
-                              status === 'danger' ? 'bg-red-100 text-red-700' : 
-                              status === 'warning' ? 'bg-yellow-100 text-yellow-700' : 
-                              'bg-green-100 text-green-700'
+                              status === 'danger' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' :
+                              status === 'warning' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' :
+                              'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                             }`}>
-                              {status === 'danger' ? 'Over Budget' : 
+                              {status === 'danger' ? 'Over Budget' :
                               status === 'warning' ? 'Warning' : 'On Track'}
                             </span>
                           </div>
@@ -444,30 +444,30 @@ const DashboardPage = () => {
 
                         {/* Amount display */}
                         <div className="mb-2">
-                          <span className="text-sm font-semibold text-gray-900">
+                          <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                             {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
                           </span>
                         </div>
 
                         {/* Progress bar */}
-                        <div className="w-full bg-gray-200 rounded-full h-2 mb-3">
-                          <div 
+                        <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mb-3">
+                          <div
                             className={`h-2 rounded-full transition-all ${
-                              status === 'danger' ? 'bg-red-500' : 
+                              status === 'danger' ? 'bg-red-500' :
                               status === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
                             }`}
                             style={{ width: `${progressWidth}%` }}
                           />
                         </div>
-                        
+
                         {/* Stats row */}
                         <div className="grid grid-cols-2 gap-2 text-sm">
                           <div>
-                            <p className="text-gray-500 text-xs">Used</p>
-                            <p className="font-semibold text-gray-900">{displayPercentage}%</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">Used</p>
+                            <p className="font-semibold text-gray-900 dark:text-gray-100">{displayPercentage}%</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-gray-500 text-xs">Remaining</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">Remaining</p>
                             <p className={`font-semibold ${budget.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
                               {formatAmount(budget.remaining)}
                             </p>
@@ -481,35 +481,35 @@ const DashboardPage = () => {
             </div>
 
             {/* Recent Transactions */}
-            <div className="bg-white rounded-2xl shadow-xl p-6">
-              <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+              <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
                 <Calendar size={20} />
                 Recent Transactions
               </h2>
               {transactions.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">No transactions yet. Add your first transaction!</p>
+                <p className="text-gray-500 dark:text-gray-400 text-center py-8">No transactions yet. Add your first transaction!</p>
               ) : (
                 <div className="space-y-3">
                   {transactions.slice(0, 10).map((transaction) => (
-                    <div key={transaction.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                    <div key={transaction.id} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                       <div className="flex justify-between items-start mb-2">
-                        <p className="font-medium text-gray-800 flex-1 pr-2">{transaction.description}</p>
+                        <p className="font-medium text-gray-800 dark:text-gray-100 flex-1 pr-2">{transaction.description}</p>
                         <div className='w-[18px] flex-shrink-0'>
                           {!transaction.automated && (
                             <button
                               onClick={() => handleDeleteTransaction(transaction.id)}
-                              className="text-gray-400 hover:text-red-600 transition-colors"
+                              className="text-gray-400 dark:text-gray-500 hover:text-red-600 transition-colors"
                             >
                               <Trash2 size={16} />
                             </button>
                           )}
                         </div>
                       </div>
-                      <div className="text-sm text-gray-600 mb-1">
+                      <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                         {transaction.category}
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
                           {new Date(transaction.date).toLocaleDateString('en-IE')}
                           {transaction.automated && ' • Auto-synced'}
                         </span>
@@ -525,12 +525,12 @@ const DashboardPage = () => {
           </div>
         )}
 
-        
+
         {/* History Tab */}
         {activeTab === 'history' && (
-          <div className="bg-white rounded-2xl shadow-xl p-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">All Transactions</h2>
-            
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">All Transactions</h2>
+
             {/* Filters */}
             <div className="mb-6 space-y-4">
               <input
@@ -538,25 +538,25 @@ const DashboardPage = () => {
                 placeholder="Search transactions..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
               />
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="px-4 py-3 border border-gray-300 rounded-lg"
+                  className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                 >
                   <option value="all">All Categories</option>
                   {categories.map(cat => (
                     <option key={cat} value={cat}>{cat}</option>
                   ))}
                 </select>
-                
+
                 <select
                   value={filterDateRange}
                   onChange={(e) => setFilterDateRange(e.target.value)}
-                  className="px-4 py-3 border border-gray-300 rounded-lg"
+                  className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                 >
                   <option value="all">All Time</option>
                   <option value="week">Last 7 Days</option>
@@ -564,53 +564,53 @@ const DashboardPage = () => {
                   <option value="custom">Custom Range</option>
                 </select>
               </div>
-              
+
               {filterDateRange === 'custom' && (
                 <div className="grid grid-cols-2 gap-4">
                   <input
                     type="date"
                     value={customStartDate}
                     onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="px-4 py-3 border border-gray-300 rounded-lg"
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                   />
                   <input
                     type="date"
                     value={customEndDate}
                     onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="px-4 py-3 border border-gray-300 rounded-lg"
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                   />
                 </div>
               )}
             </div>
 
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Showing {filteredTransactions.length} of {transactions.length} transactions
             </p>
-            
+
             {filteredTransactions.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">No transactions found</p>
+              <p className="text-gray-500 dark:text-gray-400 text-center py-8">No transactions found</p>
             ) : (
               <div className="space-y-2">
                 {filteredTransactions.map((transaction) => (
-                  <div key={transaction.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                  <div key={transaction.id} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                     <div className="flex justify-between items-start mb-2">
-                      <p className="font-medium text-gray-800 flex-1 pr-2">{transaction.description}</p>
+                      <p className="font-medium text-gray-800 dark:text-gray-100 flex-1 pr-2">{transaction.description}</p>
                       <div className='w-[18px] flex-shrink-0'>
                         {!transaction.automated && (
                           <button
                             onClick={() => handleDeleteTransaction(transaction.id)}
-                            className="text-gray-400 hover:text-red-600 transition-colors"
+                            className="text-gray-400 dark:text-gray-500 hover:text-red-600 transition-colors"
                           >
                             <Trash2 size={18} />
                           </button>
                         )}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-600 mb-1">
+                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                       {transaction.category}
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
                         {new Date(transaction.date).toLocaleDateString('en-IE')}
                         {transaction.automated && ' • Auto-synced'}
                       </span>
@@ -627,14 +627,14 @@ const DashboardPage = () => {
 
         {/* Add Transaction Tab */}
         {activeTab === 'add' && (
-          <div className="bg-white rounded-2xl shadow-xl p-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center gap-2">
               <PlusCircle size={20} />
               Add New Transaction
             </h2>
             <form onSubmit={handleAddTransaction} className="max-w-md mx-auto space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Amount (€)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount (€)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -650,31 +650,31 @@ const DashboardPage = () => {
                       setNewTransaction({...newTransaction, amount: value});
                     }
                   }}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   style={{ fontSize: '16px' }}
                   placeholder="0.00"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
                 <input
                   type="text"
                   value={newTransaction.description}
                   onChange={(e) => setNewTransaction({...newTransaction, description: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   placeholder="What was this for?"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
                 <select
                   value={newTransaction.category}
                   onChange={(e) => setNewTransaction({...newTransaction, category: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 >
                   {categories.filter(c => c !== 'Savings').map(category => (
                     <option key={category} value={category}>{category}</option>
@@ -683,24 +683,24 @@ const DashboardPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date</label>
                 <input
                   type="date"
                   value={newTransaction.date}
                   onChange={(e) => setNewTransaction({...newTransaction, date: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-                
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Type</label>
+
                 <div className="flex gap-3">
                   <label className={`flex-1 flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all ${
-                    newTransaction.type === 'expense' 
-                      ? 'border-red-500 bg-red-50 text-red-700' 
-                      : 'border-gray-300 bg-white text-gray-700 hover:border-red-300'
+                    newTransaction.type === 'expense'
+                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
+                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:border-red-300'
                   }`}>
                     <input
                       type="radio"
@@ -712,11 +712,11 @@ const DashboardPage = () => {
                     />
                     <span className="font-medium">💸 Expense</span>
                   </label>
-                  
+
                   <label className={`flex-1 flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all ${
-                    newTransaction.type === 'income' 
-                      ? 'border-green-500 bg-green-50 text-green-700' 
-                      : 'border-gray-300 bg-white text-gray-700 hover:border-green-300'
+                    newTransaction.type === 'income'
+                      ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
+                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:border-green-300'
                   }`}>
                     <input
                       type="radio"
@@ -730,7 +730,7 @@ const DashboardPage = () => {
                   </label>
                 </div>
               </div>
-              
+
               <button
                 type="submit"
                 className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"

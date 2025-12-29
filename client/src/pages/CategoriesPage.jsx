@@ -27,13 +27,13 @@ const SortableCategory = ({ category, onEdit, onDelete }) => {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-white rounded-xl shadow-md p-4 flex items-center justify-between ${isDragging ? 'border-2 border-blue-500' : ''}`}
+      className={`bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 flex items-center justify-between ${isDragging ? 'border-2 border-blue-500' : ''}`}
     >
       <div className="flex items-center gap-3 flex-1">
         <div
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
         >
           <GripVertical size={20} />
         </div>
@@ -44,9 +44,9 @@ const SortableCategory = ({ category, onEdit, onDelete }) => {
           <Tag className="text-white" size={24} />
         </div>
         <div>
-          <h3 className="font-semibold text-gray-800">{category.name}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-gray-100">{category.name}</h3>
           {category.is_system && (
-            <span className="flex items-center gap-1 text-xs text-gray-500">
+            <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
               <Shield size={12} />
               System Category
             </span>
@@ -57,13 +57,13 @@ const SortableCategory = ({ category, onEdit, onDelete }) => {
       <div className="flex gap-2">
         <button
           onClick={() => onEdit(category)}
-          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+          className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
         >
           <Edit2 size={18} />
         </button>
         <button
           onClick={() => onDelete(category.id)}
-          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
         >
           <Trash2 size={18} />
         </button>
@@ -175,12 +175,12 @@ const CategoriesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <Header />
-      
+
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">Categories</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Categories</h1>
           <button
             onClick={() => {
               setShowForm(!showForm);
@@ -196,34 +196,34 @@ const CategoriesPage = () => {
         </div>
 
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+          <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-4 text-red-800 dark:text-red-300">
             {error}
           </div>
         )}
 
         {/* Category Form */}
         {showForm && (
-          <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
               {editingCategory ? 'Edit Category' : 'Create Category'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Category Name *
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                   placeholder="e.g., Fitness, Entertainment"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Color
                 </label>
                 <div className="flex gap-2">
@@ -231,13 +231,13 @@ const CategoriesPage = () => {
                     type="color"
                     value={formData.color}
                     onChange={(e) => setFormData({...formData, color: e.target.value})}
-                    className="h-12 w-20 border border-gray-300 rounded-lg cursor-pointer"
+                    className="h-12 w-20 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer"
                   />
                   <input
                     type="text"
                     value={formData.color}
                     onChange={(e) => setFormData({...formData, color: e.target.value})}
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg"
+                    className="flex-1 px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                     placeholder="#3B82F6"
                   />
                 </div>
@@ -257,7 +257,7 @@ const CategoriesPage = () => {
                     setEditingCategory(null);
                     setError('');
                   }}
-                  className="px-6 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300"
+                  className="px-6 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600"
                 >
                   Cancel
                 </button>

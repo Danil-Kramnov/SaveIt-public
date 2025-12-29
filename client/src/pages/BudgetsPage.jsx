@@ -32,20 +32,20 @@ const SortableBudget = ({ budget, onEdit, onDelete, formatAmount }) => {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-white rounded-2xl shadow-xl p-6 ${isDragging ? 'border-2 border-blue-500' : ''}`}
+      className={`bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 ${isDragging ? 'border-2 border-blue-500' : ''}`}
     >
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3 flex-1">
           <div
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+            className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
           >
             <GripVertical size={20} />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-800">{budget.category}</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100">{budget.category}</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
             </p>
           </div>
@@ -53,13 +53,13 @@ const SortableBudget = ({ budget, onEdit, onDelete, formatAmount }) => {
         <div className="flex gap-2">
           <button
             onClick={() => onEdit(budget)}
-            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+            className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
           >
             <Edit2 size={18} />
           </button>
           <button
             onClick={() => onDelete(budget.id)}
-            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+            className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
           >
             <Trash2 size={18} />
           </button>
@@ -67,7 +67,7 @@ const SortableBudget = ({ budget, onEdit, onDelete, formatAmount }) => {
       </div>
 
       {/* Progress bar */}
-      <div className="w-full bg-gray-200 rounded-full h-3 mb-3">
+      <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3 mb-3">
         <div
           className={`h-3 rounded-full ${
             status === 'danger' ? 'bg-red-500' :
@@ -78,7 +78,7 @@ const SortableBudget = ({ budget, onEdit, onDelete, formatAmount }) => {
       </div>
 
       <div className="flex justify-between text-sm">
-        <span className="text-gray-600">
+        <span className="text-gray-600 dark:text-gray-400">
           Used: {percentage.toFixed(1)}%
         </span>
         <span className="text-green-600 font-semibold">
@@ -219,11 +219,11 @@ const BudgetsPage = () => {
   const formatAmount = (amount) => formatCurrency(amount, userCurrency);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <Header />
       <div className="max-w-4xl mx-auto p-6">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">Budget Management</h1>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Budget Management</h1>
           <button
             onClick={() => {
               setShowForm(!showForm);
@@ -239,19 +239,19 @@ const BudgetsPage = () => {
 
         {/* Budget Form */}
         {showForm && (
-          <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
               {editingBudget ? 'Edit Budget' : 'Create Budget'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Category
                 </label>
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({...formData, category: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                   required
                 >
                   {categories.map(cat => (
@@ -261,7 +261,7 @@ const BudgetsPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Monthly Budget (€)
                 </label>
                 <input
@@ -269,7 +269,7 @@ const BudgetsPage = () => {
                   step="0.01"
                   value={formData.amount}
                   onChange={(e) => setFormData({...formData, amount: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-lg"
                   placeholder="0.00"
                   required
                 />
@@ -288,7 +288,7 @@ const BudgetsPage = () => {
                     setShowForm(false);
                     setEditingBudget(null);
                   }}
-                  className="px-6 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300"
+                  className="px-6 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600"
                 >
                   Cancel
                 </button>
@@ -299,7 +299,7 @@ const BudgetsPage = () => {
 
         {/* Budgets List */}
         {budgets.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">
+          <p className="text-center text-gray-500 dark:text-gray-400 py-8">
             No budgets yet. Create one to start tracking your spending!
           </p>
         ) : (

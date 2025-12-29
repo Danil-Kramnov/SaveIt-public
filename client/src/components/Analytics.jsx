@@ -84,20 +84,20 @@ const Analytics = ({ transactions, budgets }) => {
   return (
     <div className="space-y-6">
       {/* Spending by Category - Pie Chart */}
-      <div className="bg-white rounded-2xl shadow-xl p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
           Spending by Category
         </h2>
-        
+
         {/* Legend - Mobile Friendly */}
         <div className="mb-4 grid grid-cols-2 gap-2 text-sm">
           {pieData.slice(0, 6).map((entry, index) => (
             <div key={entry.name} className="flex items-center gap-2">
-              <div 
+              <div
                 className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: COLORS[index % COLORS.length] }}
               />
-              <span className="truncate">{entry.name}</span>
+              <span className="truncate text-gray-700 dark:text-gray-300">{entry.name}</span>
             </div>
           ))}
         </div>
@@ -127,8 +127,8 @@ const Analytics = ({ transactions, budgets }) => {
       </div>
 
       {/* Monthly Income vs Expenses - Line Chart */}
-      <div className="bg-white rounded-2xl shadow-xl p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
           Monthly Trend
         </h2>
         <ResponsiveContainer width="100%" height={250}>
@@ -171,8 +171,8 @@ const Analytics = ({ transactions, budgets }) => {
       </div>
 
       {/* Budget Performance - Bar Chart */}
-      <div className="bg-white rounded-2xl shadow-xl p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
           Budget Performance
         </h2>
         <ResponsiveContainer width="100%" height={300}>
