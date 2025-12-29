@@ -1,9 +1,93 @@
 import React, { useState, useEffect } from 'react';
 import { budgetAPI, categoryAPI } from '../services/api';
-import { PlusCircle, Trash2, Edit2, Target } from 'lucide-react';
+import { PlusCircle, Trash2, Edit2, Target, GripVertical } from 'lucide-react';
 import Header from '../components/Header';
 import { formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+// Sortable budget component for drag-and-drop
+const SortableBudget = ({ budget, onEdit, onDelete, formatAmount }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: budget.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const percentage = (budget.spent / budget.amount) * 100;
+  const status = percentage > 100 ? 'danger' : percentage >= 75 ? 'warning' : 'good';
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`bg-white rounded-2xl shadow-xl p-6 ${isDragging ? 'border-2 border-blue-500' : ''}`}
+    >
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex items-center gap-3 flex-1">
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+          >
+            <GripVertical size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-800">{budget.category}</h3>
+            <p className="text-sm text-gray-600">
+              {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => onEdit(budget)}
+            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+          >
+            <Edit2 size={18} />
+          </button>
+          <button
+            onClick={() => onDelete(budget.id)}
+            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+          >
+            <Trash2 size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div className="w-full bg-gray-200 rounded-full h-3 mb-3">
+        <div
+          className={`h-3 rounded-full ${
+            status === 'danger' ? 'bg-red-500' :
+            status === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
+          }`}
+          style={{ width: `${Math.min(percentage, 100)}%` }}
+        />
+      </div>
+
+      <div className="flex justify-between text-sm">
+        <span className="text-gray-600">
+          Used: {percentage.toFixed(1)}%
+        </span>
+        <span className="text-green-600 font-semibold">
+          Remaining: {formatAmount(budget.amount - budget.spent)}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const BudgetsPage = () => {
   const { user } = useAuth();
@@ -20,6 +104,13 @@ const BudgetsPage = () => {
   });
 
   const [categories, setCategories] = useState([]);
+
+  // Drag-and-drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 5 } // Prevent accidental drags
+    })
+  );
 
   // Load budgets on mount
   useEffect(() => {
@@ -78,12 +169,50 @@ const BudgetsPage = () => {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this budget?')) return;
-    
+
     try {
       await budgetAPI.delete(id);
       fetchBudgets();
     } catch (error) {
       console.error('Failed to delete budget:', error);
+    }
+  };
+
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = budgets.findIndex(b => b.id === active.id);
+    const newIndex = budgets.findIndex(b => b.id === over.id);
+
+    // Optimistic update
+    const newBudgets = arrayMove(budgets, oldIndex, newIndex);
+    setBudgets(newBudgets);
+
+    // Map budgets to categories for reordering
+    try {
+      const categoriesResponse = await categoryAPI.getAll();
+      const categoriesMap = new Map(
+        categoriesResponse.data.map(cat => [cat.name, cat.id])
+      );
+
+      // Create reorder array with category IDs
+      const reorderedCategories = newBudgets
+        .map((budget, index) => ({
+          id: categoriesMap.get(budget.category),
+          sort_order: index + 1
+        }))
+        .filter(item => item.id); // Filter out budgets without matching categories
+
+      await categoryAPI.reorder(reorderedCategories);
+
+      // Refresh budgets to get updated order
+      fetchBudgets();
+    } catch (error) {
+      // Revert on error
+      setBudgets(budgets);
+      console.error('Failed to reorder budgets:', error);
     }
   };
 
@@ -169,59 +298,34 @@ const BudgetsPage = () => {
         )}
 
         {/* Budgets List */}
-        <div className="space-y-4">
-          {budgets.map(budget => {
-            const percentage = (budget.spent / budget.amount) * 100;
-            const status = percentage >100 ? 'danger' : percentage >= 75 ? 'warning' : 'good';
-            
-            return (
-              <div key={budget.id} className="bg-white rounded-2xl shadow-xl p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800">{budget.category}</h3>
-                    <p className="text-sm text-gray-600">
-                      {formatAmount(budget.spent)} of {formatAmount(budget.amount)}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleEdit(budget)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
-                    >
-                      <Edit2 size={18} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(budget.id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                <div className="w-full bg-gray-200 rounded-full h-3 mb-3">
-                  <div 
-                    className={`h-3 rounded-full ${
-                      status === 'danger' ? 'bg-red-500' : 
-                      status === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
-                    }`}
-                    style={{ width: `${Math.min(percentage, 100)}%` }}
+        {budgets.length === 0 ? (
+          <p className="text-center text-gray-500 py-8">
+            No budgets yet. Create one to start tracking your spending!
+          </p>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={budgets.map(b => b.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-4">
+                {budgets.map(budget => (
+                  <SortableBudget
+                    key={budget.id}
+                    budget={budget}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    formatAmount={formatAmount}
                   />
-                </div>
-
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">
-                    Used: {percentage.toFixed(1)}%
-                  </span>
-                  <span className="text-green-600 font-semibold">
-                    Remaining: {formatAmount(budget.amount - budget.spent)}
-                  </span>
-                </div>
+                ))}
               </div>
-            );
-          })}
-        </div>
+            </SortableContext>
+          </DndContext>
+        )}
       </div>
     </div>
   );
