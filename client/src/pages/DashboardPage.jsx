@@ -491,19 +491,10 @@ const DashboardPage = () => {
               ) : (
                 <div className="space-y-3">
                   {transactions.slice(0, 10).map((transaction) => (
-                    <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                      <div className="flex-1 min-w-0 pr-3">
-                        <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
-                        <p className="text-sm text-gray-500 truncate">
-                          {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
-                          {transaction.automated && ' • Auto-synced'}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3 flex-shrink-0">
-                        <span className={`font-semibold text-base text-right min-w-[80px] ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                          {formatAmount(transaction.amount)}
-                        </span>
-                        <div className='w-[18px]'>
+                    <div key={transaction.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                      <div className="flex justify-between items-start mb-2">
+                        <p className="font-medium text-gray-800 flex-1 pr-2">{transaction.description}</p>
+                        <div className='w-[18px] flex-shrink-0'>
                           {!transaction.automated && (
                             <button
                               onClick={() => handleDeleteTransaction(transaction.id)}
@@ -513,6 +504,18 @@ const DashboardPage = () => {
                             </button>
                           )}
                         </div>
+                      </div>
+                      <div className="text-sm text-gray-600 mb-1">
+                        {transaction.category}
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-500">
+                          {new Date(transaction.date).toLocaleDateString('en-IE')}
+                          {transaction.automated && ' • Auto-synced'}
+                        </span>
+                        <span className={`font-semibold text-base ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          {formatAmount(transaction.amount)}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -589,19 +592,10 @@ const DashboardPage = () => {
             ) : (
               <div className="space-y-2">
                 {filteredTransactions.map((transaction) => (
-                  <div key={transaction.id} className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
-                    <div className="flex-1 min-w-0 pr-3">
-                      <p className="font-medium text-gray-800 truncate">{transaction.description}</p>
-                      <p className="text-sm text-gray-500 truncate">
-                        {transaction.category} • {new Date(transaction.date).toLocaleDateString('en-IE')}
-                        {transaction.automated && ' • Auto-synced'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className={`font-semibold text-base text-right min-w-[80px] ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {formatAmount(transaction.amount)}
-                      </span>
-                      <div className='w-[18px]'>
+                  <div key={transaction.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                    <div className="flex justify-between items-start mb-2">
+                      <p className="font-medium text-gray-800 flex-1 pr-2">{transaction.description}</p>
+                      <div className='w-[18px] flex-shrink-0'>
                         {!transaction.automated && (
                           <button
                             onClick={() => handleDeleteTransaction(transaction.id)}
@@ -611,6 +605,18 @@ const DashboardPage = () => {
                           </button>
                         )}
                       </div>
+                    </div>
+                    <div className="text-sm text-gray-600 mb-1">
+                      {transaction.category}
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-500">
+                        {new Date(transaction.date).toLocaleDateString('en-IE')}
+                        {transaction.automated && ' • Auto-synced'}
+                      </span>
+                      <span className={`font-semibold text-base ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {formatAmount(transaction.amount)}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -634,9 +640,17 @@ const DashboardPage = () => {
                   inputMode="decimal"
                   pattern="[0-9]*"
                   step="0.01"
+                  min="0.01"
+                  max="999999999.99"
                   value={newTransaction.amount}
-                  onChange={(e) => setNewTransaction({...newTransaction, amount: e.target.value})}
-                  className="..."
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Prevent values that exceed max length (9 digits + 2 decimals)
+                    if (value === '' || (parseFloat(value) <= 999999999.99 && parseFloat(value) >= 0)) {
+                      setNewTransaction({...newTransaction, amount: value});
+                    }
+                  }}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   style={{ fontSize: '16px' }}
                   placeholder="0.00"
                   required
