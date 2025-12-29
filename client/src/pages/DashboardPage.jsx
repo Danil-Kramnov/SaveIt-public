@@ -681,26 +681,39 @@ const DashboardPage = () => {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                
                 <div className="flex gap-4">
-                  <label className="flex items-center cursor-pointer">
+
+                  <label className={`flex-1 flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all ${
+                    formData.type === 'expense' 
+                      ? 'border-red-500 bg-red-50 text-red-700' 
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-red-300'
+                  }`}>
                     <input
                       type="radio"
+                      name="type"
                       value="expense"
-                      checked={newTransaction.type === 'expense'}
-                      onChange={(e) => setNewTransaction({...newTransaction, type: e.target.value})}
-                      className="mr-2"
+                      checked={formData.type === 'expense'}
+                      onChange={(e) => setFormData({...formData, type: e.target.value})}
+                      className="sr-only"
                     />
-                    Expense
+                    <span className="font-medium">💸 Expense</span>
                   </label>
-                  <label className="flex items-center cursor-pointer">
+
+                  <label className={`flex-1 flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all ${
+                    formData.type === 'income' 
+                      ? 'border-green-500 bg-green-50 text-green-700' 
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-green-300'
+                  }`}>
                     <input
                       type="radio"
+                      name="type"
                       value="income"
-                      checked={newTransaction.type === 'income'}
-                      onChange={(e) => setNewTransaction({...newTransaction, type: e.target.value, category: 'Income'})}
-                      className="mr-2"
+                      checked={formData.type === 'income'}
+                      onChange={(e) => setFormData({...formData, type: e.target.value})}
+                      className="sr-only"
                     />
-                    Income
+                    <span className="font-medium">💰 Income</span>
                   </label>
                 </div>
               </div>

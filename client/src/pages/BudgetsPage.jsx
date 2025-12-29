@@ -172,7 +172,7 @@ const BudgetsPage = () => {
         <div className="space-y-4">
           {budgets.map(budget => {
             const percentage = (budget.spent / budget.amount) * 100;
-            const status = percentage >= 90 ? 'danger' : percentage >= 75 ? 'warning' : 'good';
+            const status = percentage >100 ? 'danger' : percentage >= 75 ? 'warning' : 'good';
             
             return (
               <div key={budget.id} className="bg-white rounded-2xl shadow-xl p-6">
